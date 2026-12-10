@@ -374,6 +374,7 @@ async function send(){
   area_sqm:result.area,finish:RATES.finish[fin][0],items,service:$('#service').value,condition:$('#cond').value,start:$('#start').value,
   budget:$('#budget').value,occupied:$('#occ').value,preferred_contact:$('#pref').value,notes:$('#notes').value.trim(),
   site_visit_items:result.quoted.length?result.quoted.join(', '):'None',
+  _autoresponse:`Thank you for using the Re Design Interiors instant estimate. Here is a copy for your records.\n\nYour approximate budget: AED ${money(result.lo)} – ${money(result.hi)} (excluding VAT)\nProperty: ${$('#ptype').value} in ${$('#emirate').value}, ${result.area} sq m, ${RATES.finish[fin][0]} finish\nItems: ${result.lines.filter(l=>l[1]!=='quote').map(l=>l[0]).join(', ')}${result.quoted.length?`\nNeeds a site visit to price (not included above): ${result.quoted.join(', ')}`:''}\n\nOur team will call you within one working day to arrange a free site visit and a detailed quotation.\n\nRe Design Interiors · +971 54 444 2490 · redesigndxb.com`,
   floor_plan:files.length?files.map(f=>f.name).join(', '):'Not uploaded'};
  const url='https://formsubmit.co/ajax/'+MAIL;
  try{
