@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instant Fit-out Estimate | Re Design Interiors</title>
+<meta name="description" content="Get an instant approximate cost for your interior fit-out in Dubai and the UAE: flooring, ceilings, partitions, joinery, bathrooms, kitchens and full turnkey projects.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,300;0,400;0,500;0,600;1,300&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical and reassuring, a contractor's price sheet made friendly.
+   IDEA: the form behaves like a fit-out quotation: scope lines on the left, the running quote on the right.
+   PICTURE: the live quote card itself, a receipt-like summary that fills in as you choose.
+   COLOUR and TYPE: warm off-white #f6f3ec, charcoal #1c1a19, brick red #ba3430; Saira + Manrope, as on redesigndxb.com.
+   LAYOUT: numbered steps in one column, sticky quote card beside it; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ec,#141312);--bg2:light-dark(#ece7de,#1c1a19);--card:light-dark(#fff,#1f1d1b);--ink:light-dark(#1c1a19,#eee9e1);--mute:light-dark(#6b645d,#a69f97);--line:light-dark(#ddd5ca,#35312d);--red:#ba3430;--red2:light-dark(#ba3430,#e0574f);--tint:light-dark(#f7e9e6,#2a1d1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Saira,Manrope,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1 em,h2 em{font-style:italic;font-weight:300;color:var(--red2)}
+p{margin:0}
+:focus-visible{outline:2px solid var(--red2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:20px;height:72px;padding:0 max(5vw,18px)}
+.bar img{height:34px;width:auto;display:block}
+.bar .back{margin-left:auto;font-size:15px;color:var(--ink);text-decoration:none;opacity:.8}
+.bar .back:hover{opacity:1}
+.bar .call{font-size:15px;font-weight:600;color:var(--red2);text-decoration:none;white-space:nowrap}
+@media(max-width:560px){.bar .call{display:none}}
+</style>
+<div class="bar"><div class="in"><a href="/" aria-label="Re Design Interiors home"><img src="img/logo-red.svg" alt="re design interiors"></a><a class="back" href="/">&larr; Back to website</a><a class="call" href="tel:+971544442490">+971 54 444 2490</a></div></div>
+
+<style>
+.top{padding:clamp(40px,6vw,80px) max(5vw,18px) 28px}
+.top .in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 60px;align-items:end}
+.kick{font-size:14px;color:var(--red2);font-weight:700;display:block;margin-bottom:14px}
+.top h1{font-size:clamp(36px,5vw,58px);font-weight:300}
+.top p{color:var(--mute);font-size:17px;max-width:52ch}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pills span{font-size:13px;border:1px solid var(--line);padding:6px 12px;border-radius:99px;background:var(--card)}
+.sample{display:inline-block;margin-top:14px;font-size:13px;color:var(--mute);background:var(--tint);padding:6px 12px;border-left:2px solid var(--red2)}
+@media(max-width:820px){.top .in{grid-template-columns:1fr}}
+</style>
+<header class="top"><div class="in">
+  <div><span class="kick">Instant estimate</span><h1>Price your fit-out in <em>60 seconds.</em></h1></div>
+  <div><p>Tell us about your space and what you'd like done. You'll get an approximate budget range straight away, and our team will follow up with a detailed quote.</p>
+    <div class="pills"><span>Free</span><span>No obligation</span><span>All emirates</span></div></div>
+</div></header>
+
+<style>
+.main{padding:0 max(5vw,18px) 80px}
+.grid{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:32px;align-items:start}
+.step{background:var(--card);border:1px solid var(--line);padding:clamp(20px,3vw,32px);margin-bottom:16px}
+.step h2{font-size:22px;font-weight:500;display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+.step h2 b{font:300 26px Saira,sans-serif;color:var(--red2)}
+.step .hint{color:var(--mute);font-size:14.5px;margin-bottom:18px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.row3{grid-template-columns:repeat(3,minmax(0,1fr))}
+label.f{display:grid;gap:7px;font-size:14px;font-weight:600}
+label.f small{font-weight:400;color:var(--mute)}
+input,select,textarea{font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:12px 14px;min-height:48px;width:100%}
+textarea{min-height:96px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--red2);outline:none}
+.req{color:var(--red2)}
+.err input,.err select{border-color:var(--red2)}
+.errmsg{display:none;color:var(--red2);font-size:13px;font-weight:600}
+.err .errmsg{display:block}
+@media(max-width:600px){.row,.row3{grid-template-columns:1fr}}
+</style>
+<main class="main"><div class="grid">
+<form id="est" novalidate>
+
+  <section class="step">
+    <h2><b>01</b>Where and what</h2>
+    <p class="hint">Your location and type of property.</p>
+    <div class="row">
+      <label class="f"><span>Emirate <span class="req" aria-hidden="true">*</span></span><select id="emirate"></select></label>
+      <label class="f"><span>Property type <span class="req" aria-hidden="true">*</span></span><select id="ptype"></select></label>
+    </div>
+  </section>
+
+<style>
+.drop{border:1.5px dashed var(--line);background:var(--bg);padding:22px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;cursor:pointer;transition:border-color .2s,background .2s}
+.drop:hover,.drop.over{border-color:var(--red2);background:var(--tint)}
+.drop svg{width:40px;height:40px;stroke:var(--red2);fill:none;stroke-width:1.4}
+.drop b{display:block;font-weight:600}
+.drop span{font-size:14px;color:var(--mute)}
+.drop .btn2{border:1px solid var(--ink);padding:10px 16px;font-weight:600;font-size:14px;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
+.drop input{display:none}
+.files{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.files span{background:var(--bg2);font-size:13px;padding:6px 10px;display:inline-flex;gap:8px;align-items:center}
+.files button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:16px;padding:0 2px}
+@media(max-width:600px){.drop{grid-template-columns:auto minmax(0,1fr)}.drop .btn2{grid-column:1/-1;justify-content:center}}
+</style>
+  <section class="step">
+    <h2><b>02</b>Floor plan <small style="font:500 14px Manrope,sans-serif;color:var(--mute)">(optional)</small></h2>
+    <p class="hint">A plan helps us check your areas. PDF, JPG or PNG, up to 5 MB.</p>
+    <label class="drop" id="drop">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 34h28M6 6h28v22H6z"/><path d="M6 18h12v10M18 6v6M26 18v10"/></svg>
+      <div><b>Drop your floor plan here</b><span>or tap to choose files</span></div>
+      <span class="btn2">Choose file</span>
+      <input type="file" id="plan" multiple accept=".pdf,.jpg,.jpeg,.png">
+    </label>
+    <div class="files" id="files"></div>
+  </section>
+
+<style>
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:48px;min-width:56px;padding:0 18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Manrope,sans-serif;border-radius:3px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.unit{position:relative}.unit input{padding-right:56px}.unit em{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mute);font-size:14px}
+.fin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fin button{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:16px;border-radius:3px;cursor:pointer;display:grid;gap:4px;font:inherit}
+.fin button b{font:500 18px Saira,sans-serif}
+.fin button span{font-size:13.5px;color:var(--mute)}
+.fin button i{font-style:normal;color:var(--red2);font-size:13px;font-weight:700;letter-spacing:.02em}
+.fin button[aria-pressed=true]{border-color:var(--red2);background:var(--tint);box-shadow:inset 0 0 0 1px var(--red2)}
+@media(max-width:600px){.fin{grid-template-columns:1fr}}
+</style>
+  <section class="step">
+    <h2><b>03</b>Size and finish</h2>
+    <p class="hint">Total built-up area, number of floors and the level of finish you have in mind.</p>
+    <div class="row">
+      <div class="f" style="display:grid;gap:7px"><span style="font-size:14px;font-weight:600">Floors</span><div class="seg" id="floors" role="group" aria-label="Number of floors"></div></div>
+      <label class="f" id="areaWrap"><span>Total area <span class="req" aria-hidden="true">*</span></span><span class="unit"><input id="area" type="number" inputmode="numeric" min="50" placeholder="e.g. 1,450"><em>sq ft</em></span><span class="errmsg">Please enter the area in sq ft.</span></label>
+    </div>
+    <div style="margin-top:20px;display:grid;gap:8px"><span style="font-size:14px;font-weight:600">Finish level</span><div class="fin" id="finish" role="group" aria-label="Finish level"></div></div>
+  </section>
+
+<style>
+.scope{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chk{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:start;border:1px solid var(--line);background:var(--bg);padding:14px;border-radius:3px;cursor:pointer;transition:border-color .2s,background .2s}
+.chk input{width:20px;height:20px;min-height:0;margin:1px 0 0;accent-color:var(--red)}
+.chk b{font-weight:600;font-size:15px;display:block}
+.chk span{font-size:13px;color:var(--mute)}
+.chk:has(input:checked){border-color:var(--red2);background:var(--tint)}
+.qty{display:none;grid-column:2;margin-top:8px;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.chk:has(input:checked) .qty{display:flex}
+.qty select{min-height:38px;padding:6px 10px;width:auto;font-size:14px}
+.selall{display:flex;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+.selall button{background:none;border:0;color:var(--red2);font:700 14px Manrope,sans-serif;cursor:pointer;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:600px){.scope{grid-template-columns:1fr}}
+</style>
+  <section class="step">
+    <h2><b>04</b>What do you need?</h2>
+    <p class="hint">Tick everything included in your project. Choose all for a full turnkey fit-out.</p>
+    <div class="selall"><button type="button" id="all">Select full turnkey</button><button type="button" id="none">Clear all</button></div>
+    <div class="scope" id="scope"></div>
+  </section>
+
+  <section class="step">
+    <h2><b>05</b>About your project</h2>
+    <p class="hint">A few details so we can prepare an accurate quote.</p>
+    <div class="row">
+      <label class="f">Service needed<select id="service"></select></label>
+      <label class="f">Property condition<select id="cond"></select></label>
+      <label class="f">When do you want to start?<select id="start"></select></label>
+      <label class="f">Approximate budget<select id="budget"></select></label>
+      <label class="f">Is the property occupied?<select id="occ"></select></label>
+      <label class="f">Preferred contact<select id="pref"></select></label>
+    </div>
+    <label class="f" style="margin-top:16px">Anything else? <small>Style, must-haves, building name…</small><textarea id="notes" placeholder="e.g. Modern minimal look, open kitchen, 2 bathrooms to renovate, building in JLT"></textarea></label>
+  </section>
+
+  <section class="step">
+    <h2><b>06</b>Your details</h2>
+    <p class="hint">We'll show your estimate instantly and send a copy to you.</p>
+    <div class="row row3">
+      <label class="f" id="nW"><span>Full name <span class="req" aria-hidden="true">*</span></span><input id="name" autocomplete="name"><span class="errmsg">Please enter your name.</span></label>
+      <label class="f" id="mW"><span>Mobile <span class="req" aria-hidden="true">*</span></span><input id="mob" type="tel" autocomplete="tel" placeholder="+971 5x xxx xxxx"><span class="errmsg">Please enter a valid mobile number.</span></label>
+      <label class="f" id="eW"><span>Email <span class="req" aria-hidden="true">*</span></span><input id="email" type="email" autocomplete="email"><span class="errmsg">Please enter a valid email.</span></label>
+    </div>
+  </section>
+</form>
+
+<style>
+.side{position:sticky;top:20px}
+.quote{background:#1c1a19;color:#eee9e1;padding:clamp(22px,3vw,32px)}
+.quote h3{font-size:22px;font-weight:400;margin-bottom:4px}
+.quote .sub{color:#a69f97;font-size:14px;margin-bottom:18px}
+.lines{list-style:none;margin:0;padding:0;border-top:1px solid #35312d}
+.lines li{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid #35312d;font-size:14.5px}
+.lines li span:last-child{color:#cfc8c0;white-space:nowrap;text-align:right}
+.lines li.muted{color:#7f7871}
+.empty{color:#7f7871;font-size:14px;padding:16px 0;border-bottom:1px solid #35312d}
+.tot{margin-top:20px}
+.tot small{display:block;color:#a69f97;font-size:13px;margin-bottom:6px}
+.tot .big{font:300 clamp(30px,3.6vw,42px)/1.05 Saira,sans-serif;white-space:nowrap}
+.tot .big.lock{filter:blur(9px);user-select:none}
+.tot .note{font-size:13px;color:#a69f97;margin-top:8px}
+.go{width:100%;margin-top:22px;min-height:54px;border:0;background:var(--red);color:#fff;font:600 16px Manrope,sans-serif;cursor:pointer;border-radius:2px}
+.go:hover{background:#9a2a27}
+.go:disabled{opacity:.6;cursor:wait}
+.disc{font-size:12.5px;color:#7f7871;margin-top:14px;line-height:1.5}
+.trust{display:grid;gap:10px;margin-top:16px;padding:18px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.trust div{display:flex;gap:10px;align-items:flex-start}
+.trust svg{flex:none;width:18px;height:18px;stroke:var(--red2);fill:none;stroke-width:2;margin-top:2px}
+@media(max-width:960px){.grid{grid-template-columns:1fr}.side{position:static}}
+</style>
+<aside class="side">
+  <div class="quote" aria-live="polite">
+    <h3>Your estimate</h3>
+    <p class="sub" id="sum">Choose your options to build your quote.</p>
+    <ul class="lines" id="lines"></ul>
+    <div class="tot"><small id="totLbl">Estimated range (AED)</small><div class="big lock" id="total">AED 00,000 – 00,000</div><p class="note" id="lockNote">Add your details and tap the button to reveal your price.</p></div>
+    <button class="go" type="submit" form="est" id="go">Get my instant estimate</button>
+    <p class="disc">Approximate estimate only, based on typical rates for the options selected. Final price is confirmed after a free site visit and measurement. Prices exclude VAT.</p>
+  </div>
+  <div class="trust">
+    <div><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Free site visit and detailed quote</div>
+    <div><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>In-house joinery workshop in Dubai</div>
+    <div><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>3D visuals before any work starts</div>
+  </div>
+</aside>
+</div></main>
+
+<style>
+.done{display:none;position:fixed;inset:0;z-index:50;background:rgba(14,13,12,.6);place-items:center;padding:18px}
+.done.on{display:grid}
+.done .box{background:var(--card);max-width:520px;width:100%;padding:clamp(24px,4vw,40px);border-top:4px solid var(--red)}
+.done h3{font-size:28px;font-weight:400;margin-bottom:10px}
+.done p{color:var(--mute);margin-bottom:12px}
+.done .amt{font:300 34px/1.1 Saira,sans-serif;color:var(--ink);margin:6px 0 14px}
+.done .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.done a,.done button{min-height:48px;padding:0 20px;display:inline-flex;align-items:center;font:600 15px Manrope,sans-serif;text-decoration:none;border-radius:2px;cursor:pointer}
+.done .wa{background:#25d366;color:#fff;border:0}
+.done .cl{background:none;border:1px solid var(--line);color:var(--ink)}
+.prev{font-size:12.5px;background:var(--tint);padding:8px 12px;border-left:2px solid var(--red2);color:var(--ink)}
+</style>
+<div class="done" id="done" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="box">
+  <h3 id="dT">Thank you, <span id="dName"></span>.</h3>
+  <p>Here's your approximate budget:</p>
+  <div class="amt" id="dAmt"></div>
+  <p>Our team will call you within one working day to arrange a free site visit and a detailed quote.</p>
+  <div class="acts"><a class="wa" id="dWa" href="#">Continue on WhatsApp</a><button class="cl" id="dClose" type="button">Close</button></div>
+</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const money=n=>(Math.round(n/500)*500).toLocaleString('en-US');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ===== RATES (AED) — sample figures for now; replace with real rates =====
+   perSqft: [basic, standard, premium] per sq ft of total area
+   perUnit: [basic, standard, premium] per unit (bathroom, kitchen…) */
+const RATES={
+ emirates:{'Dubai':1,'Abu Dhabi':1.05,'Sharjah':.94,'Ajman':.92,'Umm Al Quwain':.92,'Ras Al Khaimah':.95,'Fujairah':.97},
+ types:{'Apartment':1,'Villa':1.05,'Townhouse':1.03,'Penthouse':1.12,'Office':1,'Retail shop':1.1,'Showroom':1.08,'Restaurant / café':1.2,'Clinic / medical':1.15,'Salon / spa':1.12,'Warehouse':.75,'Other':1},
+ floorExtra:.03,
+ finish:[['Basic','Functional, durable materials','Budget-friendly'],['Standard','Quality finishes, popular brands','Most chosen'],['Premium','High-end materials and detailing','Luxury']],
+ items:[
+  ['demo','Demolition & removal','Strip-out and debris disposal','sqft',[3,4,5]],
+  ['floor','Flooring','Tiles, marble, vinyl or wood','sqft',[22,40,85]],
+  ['ceil','False ceiling','Gypsum ceilings and cornices','sqft',[10,16,28]],
+  ['paint','Painting','Walls and ceilings, primer + 2 coats','sqft',[3,5,9]],
+  ['wall','Wall panelling & cladding','Feature walls, fluted panels, stone','sqft',[6,12,25]],
+  ['part','Gypsum partitions','New walls and room layout changes','sqft',[5,8,12]],
+  ['glass','Glass partitions','Framed or frameless glass walls','sqft',[6,10,18]],
+  ['doors','Doors','Internal doors and ironmongery','sqft',[4,7,13]],
+  ['elec','Lighting & electrical','Lights, sockets, wiring','sqft',[8,14,26]],
+  ['mep','AC & MEP works','Ducting, diffusers, plumbing points','sqft',[10,16,24]],
+  ['join','Wardrobes & joinery','Built-in storage, shelving, TV units','sqft',[8,15,30]],
+  ['furn','Furniture & loose items','Sofas, tables, chairs, décor','sqft',[12,25,55]],
+  ['curt','Curtains & blinds','Motorised or manual','sqft',[2,4,8]],
+  ['bath','Bathroom renovation','Tiles, sanitaryware, fittings','unit',[14000,24000,45000],'bathrooms'],
+  ['kit','Kitchen','Cabinets, worktops, appliances','unit',[18000,35000,70000],'kitchens'],
+  ['sign','Signage & branding','Shopfront and indoor signs','unit',[6000,12000,25000],'signs'],
+  ['appr','Authority approvals','Drawings, permits, NOC','unit',[5000,8000,12000],'approvals'],
+  ['design','Interior design & 3D','Concept, drawings and 3D renders','pct',[.05,.07,.1]]
+ ],
+ range:.1
+};
+const OPT={
+ service:['Design + build (turnkey)','Build only (I have a design)','Design only'],
+ cond:['Existing — renovation','New — shell & core','Fitted — needs refresh'],
+ start:['As soon as possible','Within 1 month','1–3 months','3–6 months','Just planning'],
+ budget:['Not sure yet','Under AED 50,000','AED 50,000 – 150,000','AED 150,000 – 400,000','AED 400,000 – 1M','Above AED 1M'],
+ occ:['No, it is empty','Yes, we live/work there'],
+ pref:['WhatsApp','Phone call','Email']
+};
+const fill=(id,arr)=>{$(id).innerHTML=arr.map(v=>`<option>${esc(v)}</option>`).join('')};
+fill('#emirate',Object.keys(RATES.emirates));fill('#ptype',Object.keys(RATES.types));
+for(const k in OPT)fill('#'+k,OPT[k]);
+
+let floors=1,fin=1;
+$('#floors').innerHTML=['1','2','3','4+'].map((f,i)=>`<button type="button" data-f="${i+1}" aria-pressed="${i===0}">${f}</button>`).join('');
+$('#finish').innerHTML=RATES.finish.map(([t,d,tag],i)=>`<button type="button" data-i="${i}" aria-pressed="${i===1}"><i>${tag}</i><b>${t}</b><span>${d}</span></button>`).join('');
+$('#scope').innerHTML=RATES.items.map(([k,t,d,u,r,qn])=>`<label class="chk"><input type="checkbox" value="${k}"><div><b>${t}</b><span>${d}</span></div>${u==='unit'?`<div class="qty">How many ${qn}? <select data-q="${k}">${[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join('')}</select></div>`:''}</label>`).join('');
+
+$('#floors').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;floors=+b.dataset.f;[...$('#floors').children].forEach(x=>x.setAttribute('aria-pressed',x===b));calc()});
+$('#finish').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fin=+b.dataset.i;[...$('#finish').children].forEach(x=>x.setAttribute('aria-pressed',x===b));calc()});
+$('#all').onclick=()=>{document.querySelectorAll('#scope input').forEach(c=>c.checked=true);calc()};
+$('#none').onclick=()=>{document.querySelectorAll('#scope input').forEach(c=>c.checked=false);calc()};
+$('#est').addEventListener('input',calc);$('#est').addEventListener('change',calc);
+
+/* floor plan files */
+let files=[];
+const showFiles=()=>{$('#files').innerHTML=files.map((f,i)=>`<span>${esc(f.name)} <button type="button" data-i="${i}" aria-label="Remove ${esc(f.name)}">&times;</button></span>`).join('')};
+$('#plan').addEventListener('change',e=>{files=files.concat([...e.target.files].filter(f=>f.size<=5e6)).slice(0,3);showFiles()});
+$('#files').addEventListener('click',e=>{const b=e.target.closest('button');if(b){files.splice(+b.dataset.i,1);showFiles()}});
+const dr=$('#drop');['dragover','dragenter'].forEach(t=>dr.addEventListener(t,e=>{e.preventDefault();dr.classList.add('over')}));
+['dragleave','drop'].forEach(t=>dr.addEventListener(t,()=>dr.classList.remove('over')));
+dr.addEventListener('drop',e=>{e.preventDefault();files=files.concat([...e.dataTransfer.files].filter(f=>f.size<=5e6)).slice(0,3);showFiles()});
+
+let result=null,revealed=false;
+function calc(){
+ const area=+$('#area').value||0,em=RATES.emirates[$('#emirate').value],ty=RATES.types[$('#ptype').value];
+ const mult=em*ty*(1+RATES.floorExtra*(floors-1));
+ const sel=[...document.querySelectorAll('#scope input:checked')].map(c=>c.value);
+ const lines=[];let sub=0,pct=null;
+ for(const [k,t,,u,r] of RATES.items){if(!sel.includes(k))continue;
+  if(u==='sqft'){const v=area*r[fin]*mult;sub+=v;lines.push([t,area?v:null,''])}
+  else if(u==='unit'){const q=+document.querySelector(`[data-q="${k}"]`).value;const v=q*r[fin]*mult;sub+=v;lines.push([t+(q>1?' ×'+q:''),v,''])}
+  else pct=[t,r[fin]]}
+ if(pct){const v=sub*pct[1];lines.push([pct[0],sub?v:null,'']);sub+=v}
+ const lo=sub*(1-RATES.range),hi=sub*(1+RATES.range);
+ result={area,sel,lines,lo,hi};
+ $('#sum').textContent=sel.length?`${$('#ptype').value} · ${$('#emirate').value} · ${area?area.toLocaleString('en-US')+' sq ft':'area not set'} · ${RATES.finish[fin][0]}`:'Choose your options to build your quote.';
+ $('#lines').innerHTML=sel.length?lines.map(([t,v])=>`<li class="${v==null?'muted':''}"><span>${esc(t)}</span><span>${v==null?'add area':revealed?'AED '+money(v):'●●,●●●'}</span></li>`).join(''):'<li class="empty" style="display:block;border:0;padding:16px 0">No items selected yet.</li>';
+ $('#total').textContent=sub?`AED ${money(lo)} – ${money(hi)}`:'AED 00,000 – 00,000';
+}
+calc();
+
+function valid(){
+ let ok=true;const chk=(w,good)=>{$(w).classList.toggle('err',!good);if(!good)ok=false};
+ chk('#areaWrap',+$('#area').value>=50);
+ chk('#nW',$('#name').value.trim().length>1);
+ chk('#mW',$('#mob').value.replace(/\D/g,'').length>=9);
+ chk('#eW',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#email').value.trim()));
+ return ok}
+
+$('#est').addEventListener('submit',async e=>{e.preventDefault();
+ if(!result.sel.length){$('#sum').textContent='Please tick at least one item in step 04.';$('#scope').scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(!valid()){const f=document.querySelector('.err');f&&f.scrollIntoView({behavior:'smooth',block:'center'});return}
+ const go=$('#go');go.disabled=true;go.textContent='Preparing your estimate…';
+ await send();go.disabled=false;go.textContent='Get my instant estimate';
+ revealed=true;calc();$('#total').classList.remove('lock');$('#lockNote').textContent='Includes a ±10% range. Final quote after site visit.';
+ const n=$('#name').value.trim();
+ $('#dName').textContent=n.split(' ')[0];$('#dAmt').textContent=`AED ${money(result.lo)} – ${money(result.hi)}`;
+ const msg=`Hi Re Design, I just got an online estimate (AED ${money(result.lo)} – ${money(result.hi)}) for a ${result.area} sq ft ${$('#ptype').value} in ${$('#emirate').value}. My name is ${n}.`;
+ $('#dWa').href='https://wa.me/971544442490?text='+encodeURIComponent(msg);
+ $('#done').classList.add('on');$('#dClose').focus();
+});
+async function send(){
+ const MAIL='redesigndxb@gmail.com';
+ const items=[...document.querySelectorAll('#scope input:checked')].map(c=>{const q=document.querySelector(`[data-q="${c.value}"]`);return c.closest('label').querySelector('b').textContent+(q?' ×'+q.value:'')}).join(', ');
+ const d={_subject:'New instant estimate — '+$('#name').value.trim(),_template:'table',_captcha:'false',
+  name:$('#name').value.trim(),mobile:$('#mob').value.trim(),email:$('#email').value.trim(),
+  estimate:`AED ${money(result.lo)} – ${money(result.hi)}`,emirate:$('#emirate').value,property:$('#ptype').value,floors:['1','2','3','4+'][floors-1],
+  area_sqft:result.area,finish:RATES.finish[fin][0],items,service:$('#service').value,condition:$('#cond').value,start:$('#start').value,
+  budget:$('#budget').value,occupied:$('#occ').value,preferred_contact:$('#pref').value,notes:$('#notes').value.trim(),
+  floor_plan:files.length?files.map(f=>f.name).join(', '):'Not uploaded'};
+ const url='https://formsubmit.co/ajax/'+MAIL;
+ try{
+  if(files.length){const fd=new FormData();for(const k in d)fd.append(k,d[k]);files.slice(0,1).forEach(f=>fd.append('attachment',f));
+   const r=await fetch(url,{method:'POST',headers:{Accept:'application/json'},body:fd});if(r.ok)return true}
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d)});return r.ok
+ }catch(err){return false}
+}
+$('#dClose').onclick=()=>$('#done').classList.remove('on');
+$('#done').addEventListener('click',e=>{if(e.target.id==='done')$('#done').classList.remove('on')});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#done').classList.remove('on')});
+}
+</script>
+</body>
+</html>
