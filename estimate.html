@@ -153,7 +153,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--red2);outline:none}
 </style>
   <section class="step">
     <h2><b>04</b>What do you need?</h2>
-    <p class="hint">Tick everything included in your project and add the sizes or quantities asked for. Items marked <b>priced in your quote</b> are not in the instant price; we include them in your official quotation.</p>
+    <p class="hint">Tick everything included in your project and add the sizes or quantities asked for. Items marked <b>needs site visit</b> are not in the instant price; we measure and price them during a free site visit.</p>
     <div class="selall"><button type="button" id="all">Select full turnkey</button><button type="button" id="none">Clear all</button></div>
     <div class="scope" id="scope"></div>
   </section>
@@ -214,7 +214,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--red2);outline:none}
     <ul class="lines" id="lines"></ul>
     <div class="tot"><small id="totLbl">Estimated range (AED)</small><div class="big lock" id="total">AED 00,000 – 00,000</div><p class="note" id="lockNote">Add your details and tap the button to reveal your price.</p></div>
     <button class="go" type="submit" form="est" id="go">Get my instant estimate</button>
-    <p class="disc">Approximate estimate for the priced items only, excluding VAT. Transport, items marked "In your quote" and any extras are included in your official quotation, confirmed after a free site visit and measurement.</p>
+    <p class="disc">Approximate estimate for the priced items only, excluding VAT. Transport, items that need a site visit and any extras are included in your official quotation, confirmed after a free site visit and measurement.</p>
   </div>
   <div class="trust">
     <div><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Free site visit and detailed quote</div>
@@ -235,12 +235,18 @@ input:focus,select:focus,textarea:focus{border-color:var(--red2);outline:none}
 .done a,.done button{min-height:48px;padding:0 20px;display:inline-flex;align-items:center;font:600 15px Manrope,sans-serif;text-decoration:none;border-radius:2px;cursor:pointer}
 .done .wa{background:#25d366;color:#fff;border:0}
 .done .cl{background:none;border:1px solid var(--line);color:var(--ink)}
+.sv{background:var(--tint);border-left:3px solid var(--red);padding:14px 16px;margin:0 0 14px}
+.sv b{display:block;font-weight:700;color:var(--ink);margin-bottom:4px}
+.sv p{font-size:14px;margin:0 0 6px}
+.sv ul{margin:0;padding-left:18px;font-size:14px;color:var(--ink)}
+.done .box{max-height:calc(100vh - 36px);overflow:auto}
 .prev{font-size:12.5px;background:var(--tint);padding:8px 12px;border-left:2px solid var(--red2);color:var(--ink)}
 </style>
 <div class="done" id="done" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="box">
   <h3 id="dT">Thank you, <span id="dName"></span>.</h3>
   <p>Here's your approximate budget:</p>
   <div class="amt" id="dAmt"></div>
+  <div class="sv" id="dSv" hidden><b>Needs a site visit to price</b><p>These items you selected are <strong>not included</strong> in the amount above. We'll measure and price them during your free site visit:</p><ul id="dSvList"></ul></div>
   <p>Our team will call you within one working day to arrange a free site visit and a detailed quote.</p>
   <div class="acts"><a class="wa" id="dWa" href="#">Continue on WhatsApp</a><button class="cl" id="dClose" type="button">Close</button></div>
 </div></div>
@@ -300,7 +306,7 @@ for(const k in OPT)fill('#'+k,OPT[k]);
 let floors=1,fin=1;
 $('#floors').innerHTML=['1','2','3','4+'].map((f,i)=>`<button type="button" data-f="${i+1}" aria-pressed="${i===0}">${f}</button>`).join('');
 $('#finish').innerHTML=RATES.finish.map(([t,d,tag],i)=>`<button type="button" data-i="${i}" aria-pressed="${i===1}"><i>${tag}</i><b>${t}</b><span>${d}</span></button>`).join('');
-$('#scope').innerHTML=RATES.items.map(([k,t,d,u,r,lb])=>`<label class="chk"><input type="checkbox" value="${k}"><div><b>${t}</b><span>${d}</span>${u==='quote'?'<br><em class="tagq">Priced in your quote</em>':''}</div>${u==='unit'?`<div class="qty">How many ${lb}? <select data-q="${k}">${[1,2,3,4,5,6,7,8,9,10,12,15,20].map(n=>`<option>${n}</option>`).join('')}</select></div>`:u==='size'?`<div class="qty" data-w="${k}">${lb}: <input type="number" inputmode="decimal" min="0" step="0.5" data-s="${k}" placeholder="sq m"> sq m</div>`:''}</label>`).join('');
+$('#scope').innerHTML=RATES.items.map(([k,t,d,u,r,lb])=>`<label class="chk"><input type="checkbox" value="${k}"><div><b>${t}</b><span>${d}</span>${u==='quote'?'<br><em class="tagq">Needs site visit</em>':''}</div>${u==='unit'?`<div class="qty">How many ${lb}? <select data-q="${k}">${[1,2,3,4,5,6,7,8,9,10,12,15,20].map(n=>`<option>${n}</option>`).join('')}</select></div>`:u==='size'?`<div class="qty" data-w="${k}">${lb}: <input type="number" inputmode="decimal" min="0" step="0.5" data-s="${k}" placeholder="sq m"> sq m</div>`:''}</label>`).join('');
 
 $('#floors').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;floors=+b.dataset.f;[...$('#floors').children].forEach(x=>x.setAttribute('aria-pressed',x===b));calc()});
 $('#finish').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fin=+b.dataset.i;[...$('#finish').children].forEach(x=>x.setAttribute('aria-pressed',x===b));calc()});
@@ -331,7 +337,7 @@ function calc(){
  result={area,sel,lines,lo,hi,sub,quoted,missing};
  document.querySelectorAll('[data-w]').forEach(w=>w.classList.toggle('need',showNeed&&missing.includes(w.dataset.w)));
  $('#sum').textContent=sel.length?`${$('#ptype').value} · ${$('#emirate').value} · ${area?area.toLocaleString('en-US')+' sq m':'area not set'} · ${RATES.finish[fin][0]}`:'Choose your options to build your quote.';
- const show=v=>v==='quote'?'In your quote':v==='area'?'add area':v==='size'?'add size':revealed?'AED '+money(v):'●●,●●●';
+ const show=v=>v==='quote'?'Site visit needed':v==='area'?'add area':v==='size'?'add size':revealed?'AED '+money(v):'●●,●●●';
  $('#lines').innerHTML=sel.length?lines.map(([t,v])=>`<li class="${typeof v!=='number'?'muted':''}"><span>${esc(t)}</span><span>${show(v)}</span></li>`).join(''):'<li class="empty" style="display:block;border:0;padding:16px 0">No items selected yet.</li>';
  $('#total').textContent=sub?`AED ${money(lo)} – ${money(hi)}`:'AED 00,000 – 00,000';
 }
@@ -352,21 +358,22 @@ $('#est').addEventListener('submit',async e=>{e.preventDefault();
  if(!valid()){const f=document.querySelector('.err');f&&f.scrollIntoView({behavior:'smooth',block:'center'});return}
  const go=$('#go');go.disabled=true;go.textContent='Preparing your estimate…';
  await send();go.disabled=false;go.textContent='Get my instant estimate';
- revealed=true;calc();$('#total').classList.remove('lock');$('#lockNote').textContent=result.quoted.length?'For the priced items, ±10%. Items marked "In your quote" are added in your official quotation.':'Includes a ±10% range. Final quote after site visit.';
+ revealed=true;calc();$('#total').classList.remove('lock');$('#lockNote').textContent=result.quoted.length?'For the priced items, ±10%. Items marked "Site visit needed" are not included.':'Includes a ±10% range. Final quote after site visit.';
  const n=$('#name').value.trim();
- $('#dName').textContent=n.split(' ')[0];$('#dAmt').textContent=`AED ${money(result.lo)} – ${money(result.hi)}`;
- const msg=`Hi Re Design, I just got an online estimate (AED ${money(result.lo)} – ${money(result.hi)}) for a ${result.area} sq m ${$('#ptype').value} in ${$('#emirate').value}. My name is ${n}.`;
+ $('#dName').textContent=n.split(' ')[0];$('#dSv').hidden=!result.quoted.length;$('#dSvList').innerHTML=result.quoted.map(t=>`<li>${esc(t)}</li>`).join('');$('#dAmt').textContent=`AED ${money(result.lo)} – ${money(result.hi)}`;
+ const msg=`Hi Re Design, I just got an online estimate (AED ${money(result.lo)} – ${money(result.hi)}) for a ${result.area} sq m ${$('#ptype').value} in ${$('#emirate').value}. My name is ${n}.${result.quoted.length?' I also need a site visit for: '+result.quoted.join(', ')+'.':''}`;
  $('#dWa').href='https://wa.me/971544442490?text='+encodeURIComponent(msg);
  $('#done').classList.add('on');$('#dClose').focus();
 });
 async function send(){
  const MAIL='redesigndxb@gmail.com';
- const items=result.lines.map(([t,v])=>t+(v==='quote'?' (priced in quote)':'')).join(', ');
+ const items=result.lines.map(([t,v])=>t+(v==='quote'?' (needs site visit)':'')).join(', ');
  const d={_subject:'New instant estimate — '+$('#name').value.trim(),_template:'table',_captcha:'false',
   name:$('#name').value.trim(),mobile:$('#mob').value.trim(),email:$('#email').value.trim(),
   estimate:`AED ${money(result.lo)} – ${money(result.hi)}`,emirate:$('#emirate').value,property:$('#ptype').value,floors:['1','2','3','4+'][floors-1],
   area_sqm:result.area,finish:RATES.finish[fin][0],items,service:$('#service').value,condition:$('#cond').value,start:$('#start').value,
   budget:$('#budget').value,occupied:$('#occ').value,preferred_contact:$('#pref').value,notes:$('#notes').value.trim(),
+  site_visit_items:result.quoted.length?result.quoted.join(', '):'None',
   floor_plan:files.length?files.map(f=>f.name).join(', '):'Not uploaded'};
  const url='https://formsubmit.co/ajax/'+MAIL;
  try{
