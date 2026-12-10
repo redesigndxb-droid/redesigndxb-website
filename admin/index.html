@@ -56,6 +56,14 @@ main{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 60px}
 .links a:hover{border-color:var(--red)}
 .links b{display:block;font-weight:700;font-size:14.5px}
 .links span{font-size:13px;color:var(--mute)}
+.soc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.soc div{border:1px solid var(--line);padding:14px 16px;border-radius:3px;display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 12px;align-items:center}
+.soc svg{grid-row:span 2;width:34px;height:34px}
+.soc b{font:300 28px/1 Saira,sans-serif;font-variant-numeric:tabular-nums}
+.soc small{color:var(--mute);font-size:12.5px}
+.soc .ig{background:linear-gradient(135deg,#fdf0f6,#fff6ec)}
+.soc .fb{background:#eef3fd}
+.hint{font-size:12.5px;color:var(--mute);margin:-6px 0 12px}
 .note{background:var(--tint);border-left:3px solid var(--red);padding:14px 18px;margin-bottom:16px;font-size:14.5px;display:none}
 .note.on{display:block}
 .load{color:var(--mute)}
@@ -83,7 +91,13 @@ main{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 60px}
 
   <div class="grid2">
     <div class="card"><h2>Top pages</h2><ul class="list" id="pages"></ul></div>
-    <div class="card"><h2>Where visitors come from</h2><ul class="list" id="refs"></ul></div>
+    <div class="card"><h2>Where visitors come from</h2>
+      <div class="soc">
+        <div class="ig"><svg viewBox="0 0 24 24" fill="none" stroke="#c13584" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".9" fill="#c13584"/></svg><b id="sIg">–</b><small>Instagram visits</small></div>
+        <div class="fb"><svg viewBox="0 0 24 24" fill="#1877f2"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg><b id="sFb">–</b><small>Facebook visits</small></div>
+      </div>
+      <p class="hint">Includes visits through your links <b>redesigndxb.com/instagram</b> and <b>redesigndxb.com/facebook</b>.</p>
+      <ul class="list" id="refs"></ul></div>
   </div>
   <div class="grid3">
     <div class="card"><h2>Countries</h2><ul class="list" id="countries"></ul></div>
@@ -105,7 +119,7 @@ main{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 60px}
 const $=s=>document.getElementById(s);
 const fmt=n=>(n||0).toLocaleString('en-US');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const NAMES={'/':'Home','/estimate':'Instant estimate','/estimate.html':'Instant estimate','/admin/':'Admin','/admin':'Admin'};
+const NAMES={'/instagram':'Home (Instagram link)','/facebook':'Home (Facebook link)','/':'Home','/estimate':'Instant estimate','/estimate.html':'Instant estimate','/admin/':'Admin','/admin':'Admin'};
 const list=(id,rows,label)=>{const el=$(id);if(!rows||!rows.length){el.innerHTML='<li class="empty" style="display:block">No data yet</li>';return}
  const max=Math.max(...rows.map(r=>r.views));
  el.innerHTML=rows.map(r=>`<li><span class="nm" title="${esc(r.name)}">${esc(label?label(r.name):r.name)}</span><span class="v">${fmt(r.views)}</span><span class="m"><i style="width:${(r.views/max*100).toFixed(1)}%"></i></span></li>`).join('')};
@@ -124,9 +138,15 @@ async function load(days){
  const max=Math.max(1,...d.byDay.map(x=>x.views));
  $('chart').innerHTML=d.byDay.length?d.byDay.map(x=>`<div class="c"><em>${x.name}: ${fmt(x.views)} views · ${fmt(x.visits)} visits</em><i style="height:${(x.views/max*100).toFixed(1)}%"></i></div>`).join(''):'<p class="empty" style="align-self:center;margin:auto">No visits recorded in this period yet.</p>';
  $('axis').innerHTML=d.byDay.length?`<span>${d.byDay[0].name}</span><span>${d.byDay[d.byDay.length-1].name}</span>`:'';
- list('pages',d.pages,n=>NAMES[n]||n);
- list('refs',d.refs,n=>n==='(direct / none)'||n===''?'Direct / typed in':n.replace(/^www\./,''));
- list('countries',d.countries);list('devices',d.devices,n=>n.charAt(0).toUpperCase()+n.slice(1));list('browsers',d.browsers);
+ list('pages',d.pages.slice(0,12),n=>NAMES[n]||n);
+ $('sIg').textContent=fmt(d.social.instagram.total);$('sFb').textContent=fmt(d.social.facebook.total);
+ const src=n=>{n=(n||'').toLowerCase();if(!n||n==='(direct / none)')return'Direct / typed in';if(/instagram\.com$/.test(n))return'Instagram';if(/(facebook\.com|fb\.com|fb\.me)$/.test(n))return'Facebook';if(/(^|\.)google\./.test(n))return'Google';if(/bing\.com$/.test(n))return'Bing';if(/linkedin\.com$|lnkd\.in$/.test(n))return'LinkedIn';if(/whatsapp|wa\.me$/.test(n))return'WhatsApp';if(/redesigndxb\.com$/.test(n))return'Inside the website';return n.replace(/^www\./,'')};
+ const g={};d.refs.forEach(r=>{const k=src(r.name);g[k]=(g[k]||0)+r.visits});
+ g['Instagram']=d.social.instagram.total;g['Facebook']=d.social.facebook.total;
+ const rows=Object.entries(g).filter(([k,v])=>v>0&&k!=='Inside the website').map(([name,views])=>({name,views})).sort((a,b)=>b.views-a.views).slice(0,10);
+ list('refs',rows);
+ let cn;try{cn=new Intl.DisplayNames(['en'],{type:'region'})}catch(e){}
+ list('countries',d.countries,n=>{try{return /^[A-Z]{2}$/.test(n)&&cn?cn.of(n):n}catch(e){return n}});list('devices',d.devices,n=>n.charAt(0).toUpperCase()+n.slice(1));list('browsers',d.browsers);
 }
 $('rng').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...$('rng').children].forEach(x=>x.setAttribute('aria-pressed',x===b));load(+b.dataset.d)});
 load(7);

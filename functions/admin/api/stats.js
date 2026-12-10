@@ -48,9 +48,9 @@ export async function onRequestGet({ request, env }) {
   const query = `query($a: string!, $s: string!, $from: Time!, $to: Time!) { viewer { accounts(filter: {accountTag: $a}) {
     total: rumPageloadEventsAdaptiveGroups(limit: 1, filter: ${f}) { count sum { visits } }
     ${grp('days', 'date', 100, 'date_ASC')}
-    ${grp('pages', 'requestPath', 12)}
+    ${grp('pages', 'requestPath', 50)}
     ${grp('countries', 'countryName', 10)}
-    ${grp('refs', 'refererHost', 10)}
+    ${grp('refs', 'refererHost', 40)}
     ${grp('devices', 'deviceType', 5)}
     ${grp('browsers', 'userAgentBrowser', 6)}
   } } }`;
@@ -65,7 +65,17 @@ export async function onRequestGet({ request, env }) {
   const a = d.data.viewer.accounts[0] || {};
   const map = (arr, k) => (arr || []).map(x => ({ name: x.dimensions[k] || '(direct / none)', views: x.count, visits: x.sum.visits }));
   const t = (a.total || [])[0] || { count: 0, sum: { visits: 0 } };
+  // Instagram / Facebook: referrer sites plus the tracking links redesigndxb.com/instagram and /facebook
+  const IG = /(^|\.)instagram\.com$/i, FB = /(^|\.)(facebook\.com|fb\.com|fb\.me)$/i;
+  const sumRefs = re => (a.refs || []).filter(x => re.test(x.dimensions.refererHost || '')).reduce((s, x) => s + x.sum.visits, 0);
+  const sumPath = re => (a.pages || []).filter(x => re.test(x.dimensions.requestPath || '')).reduce((s, x) => s + x.sum.visits, 0);
+  const social = {
+    instagram: { fromSite: sumRefs(IG), fromLink: sumPath(/^\/instagram\/?$/i) },
+    facebook: { fromSite: sumRefs(FB), fromLink: sumPath(/^\/facebook\/?$/i) }
+  };
+  for (const k in social) social[k].total = social[k].fromSite + social[k].fromLink;
   return json({
+    social,
     user: user.email, days,
     views: t.count, visits: t.sum.visits,
     byDay: map(a.days, 'date'),
