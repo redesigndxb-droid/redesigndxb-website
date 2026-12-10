@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin | Re Design Interiors</title>
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f3ec;--card:#fff;--ink:#1c1a19;--mute:#6b645d;--line:#e2dacf;--red:#ba3430;--tint:#f7e9e6;--bar:#ba3430;--bar2:#e7c9c3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Saira,Manrope,sans-serif;font-weight:400;margin:0;line-height:1.15}
+a{color:inherit}
+.bar{background:var(--ink);color:#eee9e1}
+.bar .in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:18px;height:64px;padding:0 max(4vw,16px)}
+.bar img{height:28px;display:block}
+.bar .tag{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--red);color:#fff;padding:3px 8px;border-radius:2px}
+.bar .who{margin-left:auto;font-size:13px;color:#a69f97}
+.bar .out{font-size:13px;color:#eee9e1;text-decoration:none;border:1px solid #4a4541;padding:6px 12px;border-radius:2px}
+.bar .out:hover{border-color:#eee9e1}
+main{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 60px}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:22px}
+.head h1{font-size:clamp(28px,4vw,40px);font-weight:300}
+.head p{color:var(--mute);margin:4px 0 0}
+.rng{display:flex;border:1px solid var(--line);background:var(--card);border-radius:3px;overflow:hidden}
+.rng button{border:0;background:none;padding:9px 16px;font:600 14px Manrope,sans-serif;color:var(--mute);cursor:pointer}
+.rng button[aria-pressed=true]{background:var(--ink);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);padding:18px 20px}
+.kpi small{display:block;color:var(--mute);font-size:13px;font-weight:600}
+.kpi b{display:block;font:300 36px/1.1 Saira,sans-serif;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12.5px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);padding:20px 22px}
+.card h2{font-size:19px;font-weight:500;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.chart{height:220px;display:flex;align-items:flex-end;gap:3px;border-bottom:1px solid var(--line);padding-top:10px;position:relative}
+.chart .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
+.chart .c i{display:block;width:100%;max-width:38px;background:var(--bar);border-radius:2px 2px 0 0;min-height:2px}
+.chart .c:hover i{background:#8f2622}
+.chart .c em{position:absolute;bottom:calc(100% + 4px);font-style:normal;font-size:12px;background:var(--ink);color:#fff;padding:3px 7px;border-radius:2px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
+.chart .c:hover em{opacity:1}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:6px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:8px 0;border-bottom:1px solid #f0ebe3;font-size:14px;position:relative}
+.list li:last-child{border:0}
+.list .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list .v{font-variant-numeric:tabular-nums;font-weight:600}
+.list .m{grid-column:1/-1;height:4px;background:#f0ebe3;border-radius:2px;overflow:hidden}
+.list .m i{display:block;height:100%;background:var(--bar2)}
+.empty{color:var(--mute);font-size:14px;padding:10px 0}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.links a{display:block;text-decoration:none;border:1px solid var(--line);padding:14px 16px;background:var(--bg);border-radius:2px}
+.links a:hover{border-color:var(--red)}
+.links b{display:block;font-weight:700;font-size:14.5px}
+.links span{font-size:13px;color:var(--mute)}
+.note{background:var(--tint);border-left:3px solid var(--red);padding:14px 18px;margin-bottom:16px;font-size:14.5px;display:none}
+.note.on{display:block}
+.load{color:var(--mute)}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2,.grid3{grid-template-columns:1fr}}
+@media(max-width:520px){.bar .who{display:none}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="in"><a href="/"><img src="/img/logo-white.svg" alt="re design interiors"></a><span class="tag">Admin</span><span class="who" id="who"></span><a class="out" href="/cdn-cgi/access/logout">Sign out</a></div></div>
+<main>
+  <div class="head">
+    <div><h1>Website overview</h1><p id="sub" class="load">Loading visitor data…</p></div>
+    <div class="rng" id="rng" role="group" aria-label="Date range"><button data-d="1">24 hours</button><button data-d="7" aria-pressed="true">7 days</button><button data-d="30">30 days</button><button data-d="90">90 days</button></div>
+  </div>
+  <div class="note" id="note"></div>
+
+  <div class="kpis">
+    <div class="kpi"><small>Visitors</small><b id="kVis">–</b><span>Visits to the site</span></div>
+    <div class="kpi"><small>Page views</small><b id="kPv">–</b><span>All pages opened</span></div>
+    <div class="kpi"><small>Estimator views</small><b id="kEst">–</b><span>Instant estimate page</span></div>
+    <div class="kpi"><small>Pages per visit</small><b id="kPpv">–</b><span>How far people browse</span></div>
+  </div>
+
+  <div class="card"><h2>Page views per day</h2><div class="chart" id="chart"></div><div class="axis" id="axis"></div></div>
+
+  <div class="grid2">
+    <div class="card"><h2>Top pages</h2><ul class="list" id="pages"></ul></div>
+    <div class="card"><h2>Where visitors come from</h2><ul class="list" id="refs"></ul></div>
+  </div>
+  <div class="grid3">
+    <div class="card"><h2>Countries</h2><ul class="list" id="countries"></ul></div>
+    <div class="card"><h2>Devices</h2><ul class="list" id="devices"></ul></div>
+    <div class="card"><h2>Browsers</h2><ul class="list" id="browsers"></ul></div>
+  </div>
+
+  <div class="card" style="margin-top:12px"><h2>Quick links</h2><div class="links">
+    <a href="https://mail.google.com/mail/u/?authuser=redesigndxb@gmail.com#search/subject%3A%22New+instant+estimate%22" target="_blank" rel="noopener"><b>Estimate requests</b><span>Instant estimate leads in Gmail</span></a>
+    <a href="https://mail.google.com/mail/u/?authuser=redesigndxb@gmail.com#search/from%3Aformsubmit.co" target="_blank" rel="noopener"><b>All enquiries</b><span>Contact form and estimate emails</span></a>
+    <a href="https://dash.cloudflare.com/416dca98eade97b8f7bc71ce331b059e/web-analytics" target="_blank" rel="noopener"><b>Full analytics</b><span>Cloudflare Web Analytics</span></a>
+    <a href="https://github.com/redesigndxb-droid/redesigndxb-website" target="_blank" rel="noopener"><b>Website files</b><span>GitHub repository</span></a>
+    <a href="https://www.instagram.com/re_design_dxb/" target="_blank" rel="noopener"><b>Instagram</b><span>@re_design_dxb</span></a>
+    <a href="/estimate.html" target="_blank" rel="noopener"><b>Open the estimator</b><span>See what visitors see</span></a>
+  </div></div>
+</main>
+<script>
+{
+const $=s=>document.getElementById(s);
+const fmt=n=>(n||0).toLocaleString('en-US');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NAMES={'/':'Home','/estimate':'Instant estimate','/estimate.html':'Instant estimate','/admin/':'Admin','/admin':'Admin'};
+const list=(id,rows,label)=>{const el=$(id);if(!rows||!rows.length){el.innerHTML='<li class="empty" style="display:block">No data yet</li>';return}
+ const max=Math.max(...rows.map(r=>r.views));
+ el.innerHTML=rows.map(r=>`<li><span class="nm" title="${esc(r.name)}">${esc(label?label(r.name):r.name)}</span><span class="v">${fmt(r.views)}</span><span class="m"><i style="width:${(r.views/max*100).toFixed(1)}%"></i></span></li>`).join('')};
+async function load(days){
+ $('sub').textContent='Loading visitor data…';
+ let d;
+ try{const r=await fetch('/admin/api/stats?days='+days,{cache:'no-store'});d=await r.json();
+  if(!r.ok){$('note').classList.add('on');$('note').textContent=d.error==='setup'?'Almost ready: the analytics key still needs to be added to the website settings. Numbers will appear once it is in place.':(d.message||d.error||'Could not load analytics.');$('sub').textContent='';return}
+ }catch(e){$('note').classList.add('on');$('note').textContent='Could not reach the analytics service. Try again in a moment.';return}
+ $('note').classList.remove('on');
+ $('who').textContent=d.user;
+ $('sub').textContent=`Last ${days===1?'24 hours':days+' days'} · updated ${new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`;
+ $('kVis').textContent=fmt(d.visits);$('kPv').textContent=fmt(d.views);
+ $('kEst').textContent=fmt(d.pages.filter(p=>/^\/estimate/.test(p.name)).reduce((a,p)=>a+p.views,0));
+ $('kPpv').textContent=d.visits?(d.views/d.visits).toFixed(1):'–';
+ const max=Math.max(1,...d.byDay.map(x=>x.views));
+ $('chart').innerHTML=d.byDay.length?d.byDay.map(x=>`<div class="c"><em>${x.name}: ${fmt(x.views)} views · ${fmt(x.visits)} visits</em><i style="height:${(x.views/max*100).toFixed(1)}%"></i></div>`).join(''):'<p class="empty" style="align-self:center;margin:auto">No visits recorded in this period yet.</p>';
+ $('axis').innerHTML=d.byDay.length?`<span>${d.byDay[0].name}</span><span>${d.byDay[d.byDay.length-1].name}</span>`:'';
+ list('pages',d.pages,n=>NAMES[n]||n);
+ list('refs',d.refs,n=>n==='(direct / none)'||n===''?'Direct / typed in':n.replace(/^www\./,''));
+ list('countries',d.countries);list('devices',d.devices,n=>n.charAt(0).toUpperCase()+n.slice(1));list('browsers',d.browsers);
+}
+$('rng').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...$('rng').children].forEach(x=>x.setAttribute('aria-pressed',x===b));load(+b.dataset.d)});
+load(7);
+}
+</script>
+</body>
+</html>

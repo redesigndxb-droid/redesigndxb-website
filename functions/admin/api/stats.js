@@ -1,0 +1,78 @@
+// Visitor stats for the private admin page (redesigndxb.com/admin).
+// Protected twice: Cloudflare Access in front, and a check of the Access login token here.
+// Needs one secret on the Pages project: CF_API_TOKEN (Account Analytics: Read).
+
+const ACCOUNT = '416dca98eade97b8f7bc71ce331b059e';
+const SITE_TAG = '0b88d34f960942318c427e99fdd1cdfb';
+const TEAM = 'https://holy-king-3ae1.cloudflareaccess.com';
+const AUD = '8d8a754cca7e8cad972f31e3048565ffb8c4a39c268c18c0555553b9e10f108d';
+const OWNER = 'redesigndxb@gmail.com';
+
+const json = (d, s = 200) => new Response(JSON.stringify(d), {
+  status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }
+});
+
+const b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+
+async function verify(token) {
+  if (!token) return null;
+  const [h, p, sig] = token.split('.');
+  if (!sig) return null;
+  const head = JSON.parse(new TextDecoder().decode(b64u(h)));
+  const body = JSON.parse(new TextDecoder().decode(b64u(p)));
+  const { keys } = await (await fetch(TEAM + '/cdn-cgi/access/certs', { cf: { cacheTtl: 3600 } })).json();
+  const jwk = keys.find(k => k.kid === head.kid);
+  if (!jwk) return null;
+  const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64u(sig), new TextEncoder().encode(h + '.' + p));
+  const aud = Array.isArray(body.aud) ? body.aud : [body.aud];
+  if (!ok || !aud.includes(AUD) || body.exp * 1000 < Date.now()) return null;
+  if ((body.email || '').toLowerCase() !== OWNER) return null;
+  return body;
+}
+
+export async function onRequestGet({ request, env }) {
+  const cookie = request.headers.get('cookie') || '';
+  const tok = request.headers.get('cf-access-jwt-assertion') || (cookie.match(/CF_Authorization=([^;]+)/) || [])[1];
+  let user;
+  try { user = await verify(tok); } catch (e) { user = null; }
+  if (!user) return json({ error: 'Not signed in' }, 401);
+  if (!env.CF_API_TOKEN) return json({ error: 'setup', message: 'Analytics key not added yet.' }, 503);
+
+  const days = Math.min(Math.max(parseInt(new URL(request.url).searchParams.get('days')) || 7, 1), 90);
+  const to = new Date();
+  const from = new Date(to.getTime() - days * 864e5);
+  const f = `{siteTag: $s, datetime_geq: $from, datetime_leq: $to}`;
+  const grp = (alias, dim, n, order = 'count_DESC') =>
+    `${alias}: rumPageloadEventsAdaptiveGroups(limit: ${n}, filter: ${f}, orderBy: [${order}]) { count sum { visits } dimensions { ${dim} } }`;
+  const query = `query($a: string!, $s: string!, $from: Time!, $to: Time!) { viewer { accounts(filter: {accountTag: $a}) {
+    total: rumPageloadEventsAdaptiveGroups(limit: 1, filter: ${f}) { count sum { visits } }
+    ${grp('days', 'date', 100, 'date_ASC')}
+    ${grp('pages', 'requestPath', 12)}
+    ${grp('countries', 'countryName', 10)}
+    ${grp('refs', 'refererHost', 10)}
+    ${grp('devices', 'deviceType', 5)}
+    ${grp('browsers', 'userAgentBrowser', 6)}
+  } } }`;
+
+  const r = await fetch('https://api.cloudflare.com/client/v4/graphql', {
+    method: 'POST',
+    headers: { authorization: 'Bearer ' + env.CF_API_TOKEN, 'content-type': 'application/json' },
+    body: JSON.stringify({ query, variables: { a: ACCOUNT, s: SITE_TAG, from: from.toISOString(), to: to.toISOString() } })
+  });
+  const d = await r.json();
+  if (d.errors && d.errors.length) return json({ error: 'analytics', message: d.errors[0].message }, 502);
+  const a = d.data.viewer.accounts[0] || {};
+  const map = (arr, k) => (arr || []).map(x => ({ name: x.dimensions[k] || '(direct / none)', views: x.count, visits: x.sum.visits }));
+  const t = (a.total || [])[0] || { count: 0, sum: { visits: 0 } };
+  return json({
+    user: user.email, days,
+    views: t.count, visits: t.sum.visits,
+    byDay: map(a.days, 'date'),
+    pages: map(a.pages, 'requestPath'),
+    countries: map(a.countries, 'countryName'),
+    refs: map(a.refs, 'refererHost'),
+    devices: map(a.devices, 'deviceType'),
+    browsers: map(a.browsers, 'userAgentBrowser')
+  });
+}
