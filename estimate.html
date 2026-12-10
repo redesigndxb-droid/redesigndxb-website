@@ -129,7 +129,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--red2);outline:none}
     <p class="hint">Total built-up area, number of floors and the level of finish you have in mind.</p>
     <div class="row">
       <div class="f" style="display:grid;gap:7px"><span style="font-size:14px;font-weight:600">Floors</span><div class="seg" id="floors" role="group" aria-label="Number of floors"></div></div>
-      <label class="f" id="areaWrap"><span>Total area <span class="req" aria-hidden="true">*</span></span><span class="unit"><input id="area" type="number" inputmode="numeric" min="50" placeholder="e.g. 1,450"><em>sq ft</em></span><span class="errmsg">Please enter the area in sq ft.</span></label>
+      <label class="f" id="areaWrap"><span>Total area <span class="req" aria-hidden="true">*</span></span><span class="unit"><input id="area" type="number" inputmode="numeric" min="5" placeholder="e.g. 135"><em>sq m</em></span><span class="errmsg">Please enter the total area in sq m.</span></label>
     </div>
     <div style="margin-top:20px;display:grid;gap:8px"><span style="font-size:14px;font-weight:600">Finish level</span><div class="fin" id="finish" role="group" aria-label="Finish level"></div></div>
   </section>
@@ -144,13 +144,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--red2);outline:none}
 .qty{display:none;grid-column:2;margin-top:8px;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
 .chk:has(input:checked) .qty{display:flex}
 .qty select{min-height:38px;padding:6px 10px;width:auto;font-size:14px}
+.qty input{min-height:38px;padding:6px 10px;width:96px;font-size:14px}
+.qty.need input{border-color:var(--red2)}
+.chk .tagq{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:700;font-style:normal;color:var(--mute);background:var(--bg2);padding:2px 8px;border-radius:99px}
 .selall{display:flex;gap:16px;margin-bottom:14px;flex-wrap:wrap}
 .selall button{background:none;border:0;color:var(--red2);font:700 14px Manrope,sans-serif;cursor:pointer;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:600px){.scope{grid-template-columns:1fr}}
 </style>
   <section class="step">
     <h2><b>04</b>What do you need?</h2>
-    <p class="hint">Tick everything included in your project. Choose all for a full turnkey fit-out.</p>
+    <p class="hint">Tick everything included in your project and add the sizes or quantities asked for. Items marked <b>priced in your quote</b> are not in the instant price; we include them in your official quotation.</p>
     <div class="selall"><button type="button" id="all">Select full turnkey</button><button type="button" id="none">Clear all</button></div>
     <div class="scope" id="scope"></div>
   </section>
@@ -211,7 +214,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--red2);outline:none}
     <ul class="lines" id="lines"></ul>
     <div class="tot"><small id="totLbl">Estimated range (AED)</small><div class="big lock" id="total">AED 00,000 – 00,000</div><p class="note" id="lockNote">Add your details and tap the button to reveal your price.</p></div>
     <button class="go" type="submit" form="est" id="go">Get my instant estimate</button>
-    <p class="disc">Approximate estimate only, based on typical rates for the options selected. Final price is confirmed after a free site visit and measurement. Prices exclude VAT.</p>
+    <p class="disc">Approximate estimate for the priced items only, excluding VAT. Transport, items marked "In your quote" and any extras are included in your official quotation, confirmed after a free site visit and measurement.</p>
   </div>
   <div class="trust">
     <div><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Free site visit and detailed quote</div>
@@ -248,33 +251,37 @@ const $=s=>document.querySelector(s);
 const money=n=>(Math.round(n/500)*500).toLocaleString('en-US');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* ===== RATES (AED) — sample figures for now; replace with real rates =====
-   perSqft: [basic, standard, premium] per sq ft of total area
-   perUnit: [basic, standard, premium] per unit (bathroom, kitchen…) */
+/* ===== RATES (AED, excl. VAT) — Re Design rates, December 2026 ===== */
 const RATES={
- emirates:{'Dubai':1,'Abu Dhabi':1.05,'Sharjah':.94,'Ajman':.92,'Umm Al Quwain':.92,'Ras Al Khaimah':.95,'Fujairah':.97},
- types:{'Apartment':1,'Villa':1.05,'Townhouse':1.03,'Penthouse':1.12,'Office':1,'Retail shop':1.1,'Showroom':1.08,'Restaurant / café':1.2,'Clinic / medical':1.15,'Salon / spa':1.12,'Warehouse':.75,'Other':1},
- floorExtra:.03,
- finish:[['Basic','Functional, durable materials','Budget-friendly'],['Standard','Quality finishes, popular brands','Most chosen'],['Premium','High-end materials and detailing','Luxury']],
+ /* Location and property type are recorded for the quote; they do not change the instant price. */
+ emirates:['Dubai','Abu Dhabi','Sharjah','Ajman','Umm Al Quwain','Ras Al Khaimah','Fujairah'],
+ types:['Apartment','Villa','Townhouse','Penthouse','Office','Retail shop','Showroom','Restaurant / café','Clinic / medical','Salon / spa','Warehouse','Other'],
+ finish:[['Basic','Functional, durable materials','Budget-friendly'],['Normal','Quality finishes, popular brands','Most chosen'],['Premium','High-end materials and detailing','Luxury']],
+ /* [key, name, description, how it is priced, [basic, normal, premium] AED, label]
+    area  = per sq m of the total area entered in step 03
+    size  = per sq m the visitor enters for that item
+    unit  = per piece, visitor picks how many
+    quote = no instant price, priced in the official quote */
  items:[
-  ['demo','Demolition & removal','Strip-out and debris disposal','sqft',[3,4,5]],
-  ['floor','Flooring','Tiles, marble, vinyl or wood','sqft',[22,40,85]],
-  ['ceil','False ceiling','Gypsum ceilings and cornices','sqft',[10,16,28]],
-  ['paint','Painting','Walls and ceilings, primer + 2 coats','sqft',[3,5,9]],
-  ['wall','Wall panelling & cladding','Feature walls, fluted panels, stone','sqft',[6,12,25]],
-  ['part','Gypsum partitions','New walls and room layout changes','sqft',[5,8,12]],
-  ['glass','Glass partitions','Framed or frameless glass walls','sqft',[6,10,18]],
-  ['doors','Doors','Internal doors and ironmongery','sqft',[4,7,13]],
-  ['elec','Lighting & electrical','Lights, sockets, wiring','sqft',[8,14,26]],
-  ['mep','AC & MEP works','Ducting, diffusers, plumbing points','sqft',[10,16,24]],
-  ['join','Wardrobes & joinery','Built-in storage, shelving, TV units','sqft',[8,15,30]],
-  ['furn','Furniture & loose items','Sofas, tables, chairs, décor','sqft',[12,25,55]],
-  ['curt','Curtains & blinds','Motorised or manual','sqft',[2,4,8]],
-  ['bath','Bathroom renovation','Tiles, sanitaryware, fittings','unit',[14000,24000,45000],'bathrooms'],
-  ['kit','Kitchen','Cabinets, worktops, appliances','unit',[18000,35000,70000],'kitchens'],
-  ['sign','Signage & branding','Shopfront and indoor signs','unit',[6000,12000,25000],'signs'],
-  ['appr','Authority approvals','Drawings, permits, NOC','unit',[5000,8000,12000],'approvals'],
-  ['design','Interior design & 3D','Concept, drawings and 3D renders','pct',[.05,.07,.1]]
+  ['demo','Demolition & removal','Strip-out and debris disposal','area',[60,60,60]],
+  ['floor','Flooring','Tiles, marble, vinyl or wood','area',[70,90,130]],
+  ['ceil','False ceiling','Gypsum ceilings and cornices','area',[110,130,160]],
+  ['paint','Painting','Walls and ceilings, primer + 2 coats','size',[27,27,27],'Area to paint'],
+  ['wall','Wall panelling & cladding','Feature walls, fluted panels, stone','size',[180,300,450],'Panelling area'],
+  ['part','Gypsum partitions','New walls and room layout changes','size',[160,160,160],'Wall area (L × H)'],
+  ['glass','Glass partitions','Framed or frameless glass walls','size',[260,260,260],'Glass area (L × H)'],
+  ['doors','Doors','Internal doors and ironmongery','unit',[1800,2200,2600],'doors'],
+  ['join','Wardrobes & joinery','Built-in wardrobes, shelving, cabinets','size',[750,900,1200],'Front area (W × H)'],
+  ['tv','TV wall','Feature TV unit and wall','unit',[11000,14000,16000],'TV walls'],
+  ['bath','Bathroom renovation','Tiles, sanitaryware, fittings','unit',[10500,16000,18000],'bathrooms'],
+  ['kit','Kitchen','Cabinets, worktops, fittings','unit',[11500,14500,17500],'kitchens'],
+  ['elec','Lighting & electrical','Lights, sockets, wiring','quote'],
+  ['mep','AC & MEP works','Ducting, diffusers, plumbing points','quote'],
+  ['furn','Furniture & loose items','Sofas, tables, chairs, décor','quote'],
+  ['curt','Curtains & blinds','Motorised or manual','quote'],
+  ['sign','Signage & branding','Shopfront and indoor signs','quote'],
+  ['appr','Authority approvals','Drawings, permits, NOC','quote'],
+  ['design','Interior design & 3D','Concept, drawings and 3D renders','quote']
  ],
  range:.1
 };
@@ -287,13 +294,13 @@ const OPT={
  pref:['WhatsApp','Phone call','Email']
 };
 const fill=(id,arr)=>{$(id).innerHTML=arr.map(v=>`<option>${esc(v)}</option>`).join('')};
-fill('#emirate',Object.keys(RATES.emirates));fill('#ptype',Object.keys(RATES.types));
+fill('#emirate',RATES.emirates);fill('#ptype',RATES.types);
 for(const k in OPT)fill('#'+k,OPT[k]);
 
 let floors=1,fin=1;
 $('#floors').innerHTML=['1','2','3','4+'].map((f,i)=>`<button type="button" data-f="${i+1}" aria-pressed="${i===0}">${f}</button>`).join('');
 $('#finish').innerHTML=RATES.finish.map(([t,d,tag],i)=>`<button type="button" data-i="${i}" aria-pressed="${i===1}"><i>${tag}</i><b>${t}</b><span>${d}</span></button>`).join('');
-$('#scope').innerHTML=RATES.items.map(([k,t,d,u,r,qn])=>`<label class="chk"><input type="checkbox" value="${k}"><div><b>${t}</b><span>${d}</span></div>${u==='unit'?`<div class="qty">How many ${qn}? <select data-q="${k}">${[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join('')}</select></div>`:''}</label>`).join('');
+$('#scope').innerHTML=RATES.items.map(([k,t,d,u,r,lb])=>`<label class="chk"><input type="checkbox" value="${k}"><div><b>${t}</b><span>${d}</span>${u==='quote'?'<br><em class="tagq">Priced in your quote</em>':''}</div>${u==='unit'?`<div class="qty">How many ${lb}? <select data-q="${k}">${[1,2,3,4,5,6,7,8,9,10,12,15,20].map(n=>`<option>${n}</option>`).join('')}</select></div>`:u==='size'?`<div class="qty" data-w="${k}">${lb}: <input type="number" inputmode="decimal" min="0" step="0.5" data-s="${k}" placeholder="sq m"> sq m</div>`:''}</label>`).join('');
 
 $('#floors').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;floors=+b.dataset.f;[...$('#floors').children].forEach(x=>x.setAttribute('aria-pressed',x===b));calc()});
 $('#finish').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fin=+b.dataset.i;[...$('#finish').children].forEach(x=>x.setAttribute('aria-pressed',x===b));calc()});
@@ -310,28 +317,29 @@ const dr=$('#drop');['dragover','dragenter'].forEach(t=>dr.addEventListener(t,e=
 ['dragleave','drop'].forEach(t=>dr.addEventListener(t,()=>dr.classList.remove('over')));
 dr.addEventListener('drop',e=>{e.preventDefault();files=files.concat([...e.dataTransfer.files].filter(f=>f.size<=5e6)).slice(0,3);showFiles()});
 
-let result=null,revealed=false;
+let result=null,revealed=false,showNeed=false;
 function calc(){
- const area=+$('#area').value||0,em=RATES.emirates[$('#emirate').value],ty=RATES.types[$('#ptype').value];
- const mult=em*ty*(1+RATES.floorExtra*(floors-1));
- const sel=[...document.querySelectorAll('#scope input:checked')].map(c=>c.value);
- const lines=[];let sub=0,pct=null;
+ const area=+$('#area').value||0;
+ const sel=[...document.querySelectorAll('#scope input[type=checkbox]:checked')].map(c=>c.value);
+ const lines=[],quoted=[],missing=[];let sub=0;
  for(const [k,t,,u,r] of RATES.items){if(!sel.includes(k))continue;
-  if(u==='sqft'){const v=area*r[fin]*mult;sub+=v;lines.push([t,area?v:null,''])}
-  else if(u==='unit'){const q=+document.querySelector(`[data-q="${k}"]`).value;const v=q*r[fin]*mult;sub+=v;lines.push([t+(q>1?' ×'+q:''),v,''])}
-  else pct=[t,r[fin]]}
- if(pct){const v=sub*pct[1];lines.push([pct[0],sub?v:null,'']);sub+=v}
+  if(u==='quote'){quoted.push(t);lines.push([t,'quote']);continue}
+  if(u==='area'){const v=area*r[fin];sub+=v;lines.push([t,area?v:'area'])}
+  else if(u==='size'){const sz=+document.querySelector(`[data-s="${k}"]`).value||0;if(!sz)missing.push(k);const v=sz*r[fin];sub+=v;lines.push([t+(sz?` (${sz} sq m)`:''),sz?v:'size'])}
+  else{const q=+document.querySelector(`[data-q="${k}"]`).value;const v=q*r[fin];sub+=v;lines.push([t+(q>1?' ×'+q:''),v])}}
  const lo=sub*(1-RATES.range),hi=sub*(1+RATES.range);
- result={area,sel,lines,lo,hi};
- $('#sum').textContent=sel.length?`${$('#ptype').value} · ${$('#emirate').value} · ${area?area.toLocaleString('en-US')+' sq ft':'area not set'} · ${RATES.finish[fin][0]}`:'Choose your options to build your quote.';
- $('#lines').innerHTML=sel.length?lines.map(([t,v])=>`<li class="${v==null?'muted':''}"><span>${esc(t)}</span><span>${v==null?'add area':revealed?'AED '+money(v):'●●,●●●'}</span></li>`).join(''):'<li class="empty" style="display:block;border:0;padding:16px 0">No items selected yet.</li>';
+ result={area,sel,lines,lo,hi,sub,quoted,missing};
+ document.querySelectorAll('[data-w]').forEach(w=>w.classList.toggle('need',showNeed&&missing.includes(w.dataset.w)));
+ $('#sum').textContent=sel.length?`${$('#ptype').value} · ${$('#emirate').value} · ${area?area.toLocaleString('en-US')+' sq m':'area not set'} · ${RATES.finish[fin][0]}`:'Choose your options to build your quote.';
+ const show=v=>v==='quote'?'In your quote':v==='area'?'add area':v==='size'?'add size':revealed?'AED '+money(v):'●●,●●●';
+ $('#lines').innerHTML=sel.length?lines.map(([t,v])=>`<li class="${typeof v!=='number'?'muted':''}"><span>${esc(t)}</span><span>${show(v)}</span></li>`).join(''):'<li class="empty" style="display:block;border:0;padding:16px 0">No items selected yet.</li>';
  $('#total').textContent=sub?`AED ${money(lo)} – ${money(hi)}`:'AED 00,000 – 00,000';
 }
 calc();
 
 function valid(){
  let ok=true;const chk=(w,good)=>{$(w).classList.toggle('err',!good);if(!good)ok=false};
- chk('#areaWrap',+$('#area').value>=50);
+ chk('#areaWrap',+$('#area').value>=5);
  chk('#nW',$('#name').value.trim().length>1);
  chk('#mW',$('#mob').value.replace(/\D/g,'').length>=9);
  chk('#eW',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#email').value.trim()));
@@ -339,23 +347,25 @@ function valid(){
 
 $('#est').addEventListener('submit',async e=>{e.preventDefault();
  if(!result.sel.length){$('#sum').textContent='Please tick at least one item in step 04.';$('#scope').scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(result.missing.length){showNeed=true;calc();$('#sum').textContent='Please add the size in sq m for the items marked in red in step 04.';document.querySelector('.qty.need').scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(!result.sub){$('#sum').textContent='Please tick at least one item with an instant price (and add the total area).';$('#scope').scrollIntoView({behavior:'smooth',block:'center'});return}
  if(!valid()){const f=document.querySelector('.err');f&&f.scrollIntoView({behavior:'smooth',block:'center'});return}
  const go=$('#go');go.disabled=true;go.textContent='Preparing your estimate…';
  await send();go.disabled=false;go.textContent='Get my instant estimate';
- revealed=true;calc();$('#total').classList.remove('lock');$('#lockNote').textContent='Includes a ±10% range. Final quote after site visit.';
+ revealed=true;calc();$('#total').classList.remove('lock');$('#lockNote').textContent=result.quoted.length?'For the priced items, ±10%. Items marked "In your quote" are added in your official quotation.':'Includes a ±10% range. Final quote after site visit.';
  const n=$('#name').value.trim();
  $('#dName').textContent=n.split(' ')[0];$('#dAmt').textContent=`AED ${money(result.lo)} – ${money(result.hi)}`;
- const msg=`Hi Re Design, I just got an online estimate (AED ${money(result.lo)} – ${money(result.hi)}) for a ${result.area} sq ft ${$('#ptype').value} in ${$('#emirate').value}. My name is ${n}.`;
+ const msg=`Hi Re Design, I just got an online estimate (AED ${money(result.lo)} – ${money(result.hi)}) for a ${result.area} sq m ${$('#ptype').value} in ${$('#emirate').value}. My name is ${n}.`;
  $('#dWa').href='https://wa.me/971544442490?text='+encodeURIComponent(msg);
  $('#done').classList.add('on');$('#dClose').focus();
 });
 async function send(){
  const MAIL='redesigndxb@gmail.com';
- const items=[...document.querySelectorAll('#scope input:checked')].map(c=>{const q=document.querySelector(`[data-q="${c.value}"]`);return c.closest('label').querySelector('b').textContent+(q?' ×'+q.value:'')}).join(', ');
+ const items=result.lines.map(([t,v])=>t+(v==='quote'?' (priced in quote)':'')).join(', ');
  const d={_subject:'New instant estimate — '+$('#name').value.trim(),_template:'table',_captcha:'false',
   name:$('#name').value.trim(),mobile:$('#mob').value.trim(),email:$('#email').value.trim(),
   estimate:`AED ${money(result.lo)} – ${money(result.hi)}`,emirate:$('#emirate').value,property:$('#ptype').value,floors:['1','2','3','4+'][floors-1],
-  area_sqft:result.area,finish:RATES.finish[fin][0],items,service:$('#service').value,condition:$('#cond').value,start:$('#start').value,
+  area_sqm:result.area,finish:RATES.finish[fin][0],items,service:$('#service').value,condition:$('#cond').value,start:$('#start').value,
   budget:$('#budget').value,occupied:$('#occ').value,preferred_contact:$('#pref').value,notes:$('#notes').value.trim(),
   floor_plan:files.length?files.map(f=>f.name).join(', '):'Not uploaded'};
  const url='https://formsubmit.co/ajax/'+MAIL;
