@@ -368,7 +368,7 @@ $('#est').addEventListener('submit',async e=>{e.preventDefault();
  $('#dName').textContent=n.split(' ')[0];$('#dSv').hidden=!result.quoted.length;$('#dSvList').innerHTML=result.quoted.map(t=>`<li>${esc(t)}</li>`).join('');$('#dAmt').textContent=`AED ${money(result.lo)} – ${money(result.hi)}`;
  const msg=`Hi Re Design, I just got an online estimate (AED ${money(result.lo)} – ${money(result.hi)}) for a ${result.area} sq m ${$('#ptype').value} in ${$('#emirate').value}. My name is ${n}.${result.quoted.length?' I also need a site visit for: '+result.quoted.join(', ')+'.':''}`;
  $('#dWa').href='https://wa.me/971544442490?text='+encodeURIComponent(msg);
- $('#dPdf').hidden=true;fetch('letterhead.pdf',{method:'HEAD'}).then(r=>{$('#dPdf').hidden=!r.ok}).catch(()=>{});
+ $('#dPdf').hidden=true;fetch('letterhead.pdf',{method:'HEAD'}).then(r=>{$('#dPdf').hidden=!(r.ok&&/pdf/i.test(r.headers.get('content-type')||''))}).catch(()=>{});
  $('#done').classList.add('on');$('#dClose').focus();
 });
 async function send(){
@@ -399,7 +399,7 @@ const nq=v=>(Math.round(v*10)/10).toLocaleString('en-US');
 async function makePdf(){
  if(!window.PDFLib)await loadJS('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js');
  const {PDFDocument,StandardFonts,rgb}=PDFLib;
- const lr=await fetch('letterhead.pdf');if(!lr.ok)throw new Error('letterhead missing');const tpl=await PDFDocument.load(await lr.arrayBuffer());
+ const lr=await fetch('letterhead.pdf');if(!lr.ok||!/pdf/i.test(lr.headers.get('content-type')||''))throw new Error('letterhead missing');const tpl=await PDFDocument.load(await lr.arrayBuffer());
  const doc=await PDFDocument.create();
  const [lh]=await doc.embedPdf(tpl,[0]);
  const F=await doc.embedFont(StandardFonts.Helvetica),B=await doc.embedFont(StandardFonts.HelveticaBold);
