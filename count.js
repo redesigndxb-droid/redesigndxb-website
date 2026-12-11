@@ -1,0 +1,36 @@
+// Decides whether this visit is counted in the admin visitor stats.
+// - Your own devices: opening redesigndxb.com/admin once on a phone or browser marks it as yours; it is never counted again.
+// - Other people: only their first visit is counted (every page they open during that first visit).
+//   When they come back later, nothing is counted.
+// It works by blocking the Cloudflare Web Analytics beacon on visits that should not count.
+(function () {
+  var count = true;
+  try {
+    var ls = window.localStorage, ss = window.sessionStorage;
+    if (/^\/admin/.test(location.pathname)) ls.setItem('rd_owner', '1');
+    if (ls.getItem('rd_owner') === '1') {
+      count = false;
+    } else if (!ls.getItem('rd_seen')) {
+      ls.setItem('rd_seen', new Date().toISOString().slice(0, 10));
+      ss.setItem('rd_first', '1');
+    } else if (ss.getItem('rd_first') !== '1') {
+      count = false;
+    }
+  } catch (e) { /* storage blocked: count the visit as normal */ }
+  if (count) return;
+
+  var isRum = function (u) { return /cloudflareinsights\.com|\/cdn-cgi\/rum/i.test(String(u || '')); };
+  if (navigator.sendBeacon) {
+    var sb = navigator.sendBeacon.bind(navigator);
+    navigator.sendBeacon = function (u, d) { return isRum(u) ? true : sb(u, d); };
+  }
+  if (window.fetch) {
+    var f = window.fetch.bind(window);
+    window.fetch = function (u, o) {
+      return isRum(u && u.url ? u.url : u) ? Promise.resolve(new Response(null, { status: 204 })) : f(u, o);
+    };
+  }
+  var open = XMLHttpRequest.prototype.open, send = XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.open = function (m, u) { this._rdSkip = isRum(u); return open.apply(this, arguments); };
+  XMLHttpRequest.prototype.send = function () { if (!this._rdSkip) return send.apply(this, arguments); };
+})();
