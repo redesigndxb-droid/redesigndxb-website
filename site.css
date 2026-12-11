@@ -117,7 +117,13 @@ p{margin:0}a{color:inherit}
 .filters{display:flex;flex-wrap:wrap;gap:8px}
 .filters button{min-height:44px;padding:0 18px;border:1px solid #47423e;background:none;color:#cfc8c0;font:500 14px Manrope,sans-serif;border-radius:2px;cursor:pointer}
 .filters button[aria-pressed=true]{background:#eee9e1;color:#1c1a19;border-color:#eee9e1}
-.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:34px}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:34px;grid-auto-flow:dense}
+.wtile{position:relative;aspect-ratio:4/3;overflow:hidden;border:0;padding:0;margin:0;cursor:pointer;background:#2a2725;display:block;width:100%}
+.wtile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s,opacity .3s}
+.wtile:hover img{transform:scale(1.045)}
+.wtile.big{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+@media(max-width:900px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media(max-width:560px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.wtile.big{grid-row:auto;aspect-ratio:16/10}}
 .pcard .ph{aspect-ratio:4/3;position:relative;overflow:hidden;background:#2a2725}
 .pcard{cursor:pointer;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;display:flex;flex-direction:column;justify-content:flex-start;align-self:start;width:100%}
 .pcard .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s}
@@ -128,8 +134,6 @@ p{margin:0}a{color:inherit}
 .pcard.big{grid-column:span 2}.pcard.big .ph{aspect-ratio:auto;height:calc(100% - 70px);min-height:300px}
 .pj .note{font-size:13px;color:#8a837c;margin-top:28px}
 .pcard.big .ph img{object-position:center}
-@media(max-width:900px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.pcard.big{grid-column:span 2}.pcard.big .ph{height:auto;min-height:0;aspect-ratio:16/9}}
-@media(max-width:560px){.pgrid{grid-template-columns:minmax(0,1fr)}.pcard.big{grid-column:auto}.pcard.big .ph{aspect-ratio:4/3}}
 .ba .grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);gap:clamp(32px,5vw,80px);align-items:center}
 .cmp{position:relative;aspect-ratio:1188/960;overflow:hidden;background:#1c1a19;user-select:none;touch-action:pan-y}
 .cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}

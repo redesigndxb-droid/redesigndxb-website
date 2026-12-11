@@ -32,31 +32,15 @@ $('#sect').innerHTML=['Residential homes & villas','Commercial offices','Retail 
 $('#cards').innerHTML=svc.map(([t,d,k],i)=>`<a class="scard" href="#contact"><div class="im"><img src="img/${k}.jpg" alt="" loading="lazy"></div><div class="b"><small>0${i+1}</small><h3>${t}</h3><p>${d}</p></div></a>`).join('');
 $('#fsvc').innerHTML=svc.map(s=>`<li><a href="#services">${s[0]}</a></li>`).join('');
 
-/* projects */
-const projects=[
- ['Offices','Executive office suite','Timber-slat ceiling, lit wall shelving and a 3D world-map feature wall',[14,15,16,17]],
- ['Hospitality & events','Corporate hospitality village','Indoor lounge, branded bar and an outdoor garden with arched seating walls',[40,43,30,36,35,38,44,41,37,42]],
- ['Retail','Auto accessories showroom','White lacquer shelving, display counters and marble flooring, before and after stocking',[3,9,6,2,5,10,13]],
- ['Offices','Corporate office with light-line walls','Linear LED feature walls, glass meeting rooms and a timber-clad reception',[58,59,55,57,54]],
- ['Offices','Shipping agency headquarters','Slatted feature wall, branded reception and private offices',[62,66,65,63,72,70]],
- ['Retail','Street-front auto parts store','Full shop fit-out with timber accents, built-in displays and a new glass frontage',[94,95,96,93,89]],
- ['Offices','Logistics company reception','Slatted timber wall with country signage and a branded reception counter',[85,81,84,83]],
- ['Offices','Managing director’s office','Feature wall with lettering, lit bookcase and executive furniture',[118,119]],
- ['Offices','Corporate office fit-out','Timber panelling with lit reveals, glass partitions and open workspace',[76,77,78,73]],
- ['Exhibitions','Exhibition stands','Custom-built stands with branded counters, graphics and display shelving',[126,127,125,129]],
- ['Hospitality & events','Event stages and installations','Stage sets, branded backdrops and outdoor beach installations',[111,113,104,105]],
- ['Offices','Open-plan workspace','Workstations, timber slat partitions and wall cladding',[21,22,27,25]]
-];
-const cats=['All','Offices','Retail','Hospitality & events','Exhibitions'];let cat='All';
-function drawP(){const list=projects.map((p,i)=>[p,i]).filter(([p])=>cat==='All'||p[0]===cat);
- $('#pgrid').innerHTML=list.map(([[c,t,d,ims],pi],i)=>`<button type="button" class="pcard${i===0&&list.length>2&&(list.length+1)%3===0?' big':''}" data-p="${pi}" aria-label="Open ${esc(t)} gallery"><div class="ph"><img src="img/${ims[0]}${i===0&&(list.length+1)%3===0?'':'-s'}.jpg" alt="${esc(t)}" loading="lazy"><span class="tag">${esc(c)}</span><span class="n">${ims.length} photos</span></div><h3>${esc(t)}</h3><p>${esc(d)}</p></button>`).join('');
- $('#filters').innerHTML=cats.map(k=>`<button type="button" data-c="${k}" aria-pressed="${k===cat}">${k}</button>`).join('')}
-drawP();$('#filters').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cat=b.dataset.c;drawP()}});
+/* recent work: one gallery of all photos */
+const work=Array.from({length:21},(_,i)=>'work-'+String(i+1).padStart(2,'0'));
+$('#pgrid').innerHTML=work.map((k,i)=>`<button type="button" class="wtile${i===0?' big':''}" data-i="${i}" aria-label="View photo ${i+1} of ${work.length}"><img src="img/${k}${i===0?'':'-s'}.jpg" alt="Re Design Interiors project photo ${i+1}" loading="lazy"></button>`).join('');
 
 /* gallery */
-const lbx=$('#lb');let gp=null,gi=0;
-function show(){const ims=projects[gp][3];gi=(gi+ims.length)%ims.length;$('#lbI').src=`img/${ims[gi]}.jpg`;$('#lbI').alt=projects[gp][1]+' photo '+(gi+1);$('#lbC').textContent=`${gi+1} / ${ims.length}`;[...$('#lbTh').children].forEach((t,k)=>t.classList.toggle('on',k===gi))}
-$('#pgrid').addEventListener('click',e=>{const c=e.target.closest('.pcard');if(!c)return;gp=+c.dataset.p;gi=0;$('#lbT').textContent=projects[gp][1];$('#lbTh').innerHTML=projects[gp][3].map(k=>`<img src="img/${k}-s.jpg" alt="">`).join('');show();try{lbx.showModal()}catch{lbx.setAttribute('open','')}});
+const lbx=$('#lb');let gi=0;
+function show(){gi=(gi+work.length)%work.length;$('#lbI').src=`img/${work[gi]}.jpg`;$('#lbI').alt='Project photo '+(gi+1);$('#lbC').textContent=`${gi+1} / ${work.length}`;[...$('#lbTh').children].forEach((t,k)=>t.classList.toggle('on',k===gi));const on=$('#lbTh').children[gi];on&&on.scrollIntoView({block:'nearest',inline:'center'})}
+$('#lbTh').innerHTML=work.map(k=>`<img src="img/${k}-s.jpg" alt="" loading="lazy">`).join('');
+$('#pgrid').addEventListener('click',e=>{const c=e.target.closest('.wtile');if(!c)return;gi=+c.dataset.i;$('#lbT').textContent='Recent work';show();try{lbx.showModal()}catch{lbx.setAttribute('open','')}});
 $('#lbTh').addEventListener('click',e=>{const t=e.target.closest('img');if(t){gi=[...t.parentNode.children].indexOf(t);show()}});
 $('#lbP').onclick=()=>{gi--;show()};$('#lbN').onclick=()=>{gi++;show()};$('#lbX').onclick=()=>lbx.close();
 lbx.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){gi--;show()}if(e.key==='ArrowRight'){gi++;show()}});
