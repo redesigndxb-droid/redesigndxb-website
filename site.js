@@ -13,9 +13,11 @@ go(0);
 
 /* ticker + areas */
 const areas=['Palm Jumeirah','Emirates Hills','Downtown Dubai','Dubai Hills Estate','Arabian Ranches','Jumeirah','Business Bay','Dubai Marina','JVC','Al Barari','Meydan','DIFC'];
-const t=areas.map(a=>`<span>${a}</span>`).join('');$('#tick').innerHTML=t+t;
+const emirates=['Dubai','Abu Dhabi','Sharjah','Ajman','Ras Al Khaimah'];
+const t=emirates.concat(areas).map(a=>`<span>${a}</span>`).join('');$('#tick').innerHTML=t+t;
+$('#elist').innerHTML=emirates.map(e=>`<span>${e}</span>`).join('');
 $('#alist').innerHTML=areas.map(a=>`<a href="#contact" data-a="${a}">${a}</a>`).join('');
-$('#f-area').innerHTML=areas.concat('Other').map(a=>`<option>${a}</option>`).join('');
+$('#f-area').innerHTML=areas.concat(emirates.slice(1),'Other').map(a=>`<option>${a}</option>`).join('');
 $('#alist').addEventListener('click',e=>{const a=e.target.closest('a');if(a)$('#f-area').value=a.dataset.a});
 // stylised coast map
 const pins=[['Palm Jumeirah',150,250],['Dubai Marina',95,330],['Jumeirah',300,190],['Downtown Dubai',420,215],['Business Bay',430,255],['DIFC',395,180],['Dubai Hills Estate',330,330],['Emirates Hills',210,355],['Arabian Ranches',300,430],['Meydan',470,300],['Al Barari',470,390],['JVC',190,420]];
@@ -27,7 +29,7 @@ $('#map').innerHTML=`<svg viewBox="0 0 560 460"><defs><pattern id="dots" width="
 ${pins.map(([n,x,y])=>`<g><circle cx="${x}" cy="${y}" r="5" fill="var(--red2)"/><circle cx="${x}" cy="${y}" r="11" fill="none" stroke="var(--red2)" opacity=".35"/><text x="${x+12}" y="${y+4}" font-family="Manrope" font-size="12.5" fill="var(--ink)">${n}</text></g>`).join('')}</svg>`;
 
 /* services */
-const svc=[['Interior design','Concept, space planning and distribution, lighting, complete or partial furnishing and every visual detail.','design'],['Interior architecture & 3D','We turn your brand and personality into 3D environments, and you approve photoreal renders before anything is built.','3d'],['Turnkey fit-out','Research, design, supervision and execution under one contract, from bare shell to handover.','turnkey'],['Fabrication & joinery','Bespoke joinery made in our own Dubai workshop, however unique or extraordinary the brief.','joinery'],['Exhibitions & branding','Stands, stalls, kiosks and brand environments, from concept to fabrication and installation.','exhib']];
+const svc=[['Interior design','Concept, space planning and distribution, lighting, complete or partial furnishing and every visual detail.','design'],['Interior architecture & 3D','We turn your brand and personality into 3D environments, and you approve photoreal renders before anything is built.','3d'],['Turnkey fit-out','Research, design, supervision and execution under one contract, from bare shell to handover.','turnkey'],['Fabrication & joinery','Bespoke joinery made in our own Dubai workshop, however unique or extraordinary the brief.','joinery'],['Events & exhibitions','Event and exhibition production: stands, stages, kiosks and brand environments, designed and built in-house.','exhib']];
 const ICON={"design": "<path d=\"M7 31v-6a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v6\"/><path d=\"M5 31h30v6H5z\"/><path d=\"M8 37v3M32 37v3\"/><path d=\"M13 22v-3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3\"/><path d=\"M41 40V14\"/><path d=\"M37 14h8l-2-7h-4z\"/><path d=\"M38 40h6\"/>", "3d": "<path d=\"M24 5l16 9v20l-16 9-16-9V14z\"/><path d=\"M8 14l16 9 16-9\"/><path d=\"M24 23v20\"/>", "turnkey": "<path d=\"M6 22L24 8l18 14\"/><path d=\"M10 19v21h28V19\"/><circle cx=\"24\" cy=\"26\" r=\"4\"/><path d=\"M24 30v7M24 34h3\"/>", "joinery": "<path d=\"M10 5h28v34H10z\"/><path d=\"M24 5v34\"/><path d=\"M21 20v5M27 20v5\"/><path d=\"M10 11h28\"/><path d=\"M13 39v4M35 39v4\"/>", "exhib": "<path d=\"M6 40V12h36v28\"/><path d=\"M6 12h36v7H6z\"/><path d=\"M15 28h18v12H15z\"/><path d=\"M15 32h18\"/><path d=\"M11 24v3M37 24v3\"/>"};
 $('#sect').innerHTML=['Residential homes & villas','Commercial offices','Retail showrooms & boutiques','F&B','Hospitality','Interior decoration','Health care','Exhibition stands & stalls','Kiosk building','Branding'].map(x=>`<li>${x}</li>`).join('');
 $('#cards').innerHTML=svc.map(([t,d,k],i)=>`<a class="scard" href="#contact"><div class="ic"><svg viewBox="0 0 48 48" aria-hidden="true">${ICON[k]}</svg><small>0${i+1}</small></div><div class="b"><h3>${t}</h3><p>${d}</p></div></a>`).join('');

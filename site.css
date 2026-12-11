@@ -87,6 +87,16 @@ p{margin:0}a{color:inherit}
 .vm h3::before{content:"";width:28px;height:1px;background:#fff}
 .vm p{font-size:17px;line-height:1.65;opacity:.92}
 @media(max-width:860px){.vm .grid{grid-template-columns:1fr}}
+.team .tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.tcard{padding:34px 30px 36px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;gap:12px;align-content:start}
+.tcard svg{width:52px;height:52px;fill:none;stroke:var(--red2);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;margin-bottom:10px}
+.tcard h3{font-size:20px}.tcard p{color:var(--mute);font-size:15px}
+@media(max-width:860px){.team .tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.team .tgrid{grid-template-columns:1fr}.tcard{padding:26px 22px}}
+.elist{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.elist span{background:var(--red);color:#fff;padding:10px 18px;font:500 16px Saira,sans-serif;border-radius:2px}
+.areas .sub{font-size:13px;color:var(--mute);margin-top:26px}
+.areas .sub+.alist{margin-top:12px}
 .svc{background:var(--bg2)}
 .shead{display:flex;flex-wrap:wrap;gap:20px 60px;justify-content:space-between;align-items:end;margin-bottom:48px}
 .cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
