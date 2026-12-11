@@ -19,14 +19,17 @@ $('#elist').innerHTML=emirates.map(e=>`<span>${e}</span>`).join('');
 $('#alist').innerHTML=areas.map(a=>`<a href="#contact" data-a="${a}">${a}</a>`).join('');
 $('#f-area').innerHTML=areas.concat(emirates.slice(1),'Other').map(a=>`<option>${a}</option>`).join('');
 $('#alist').addEventListener('click',e=>{const a=e.target.closest('a');if(a)$('#f-area').value=a.dataset.a});
-// stylised coast map
-const pins=[['Palm Jumeirah',150,250],['Dubai Marina',95,330],['Jumeirah',300,190],['Downtown Dubai',420,215],['Business Bay',430,255],['DIFC',395,180],['Dubai Hills Estate',330,330],['Emirates Hills',210,355],['Arabian Ranches',300,430],['Meydan',470,300],['Al Barari',470,390],['JVC',190,420]];
-$('#map').innerHTML=`<svg viewBox="0 0 560 460"><defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="var(--line)"/></pattern></defs>
-<path d="M0 0 H560 V40 C470 70 420 120 360 140 C300 160 250 170 200 220 C160 260 120 290 70 320 C40 340 20 360 0 380Z" fill="color-mix(in srgb,var(--red) 8%,var(--bg2))"/>
-<path d="M0 380 C20 360 40 340 70 320 C120 290 160 260 200 220 C250 170 300 160 360 140 C420 120 470 70 560 40 V460 H0Z" fill="url(#dots)"/>
-<g fill="none" stroke="var(--red2)" stroke-width="2"><path d="M150 250 l-40 -30 m40 30 l-44 -6 m44 6 l-42 18 m42 -18 l-30 34 m30 -34 v-60"/><circle cx="110" cy="190" r="26"/></g>
-<text x="40" y="70" font-family="Saira" font-size="15" fill="var(--mute)" font-style="italic">Arabian Gulf</text>
-${pins.map(([n,x,y])=>`<g><circle cx="${x}" cy="${y}" r="5" fill="var(--red2)"/><circle cx="${x}" cy="${y}" r="11" fill="none" stroke="var(--red2)" opacity=".35"/><text x="${x+12}" y="${y+4}" font-family="Manrope" font-size="12.5" fill="var(--ink)">${n}</text></g>`).join('')}</svg>`;
+// stylised UAE map: emirates with completed projects
+const land='M39.5 240.8 L71.0 267.8 L110.3 257.0 L139.8 246.2 L179.1 251.6 L218.4 257.0 L257.7 262.4 L287.2 246.2 L311.8 219.2 L336.3 192.2 L365.8 165.2 L385.5 154.4 L405.1 130.6 L414.9 122.0 L424.8 114.4 L434.6 98.2 L449.3 89.6 L469.0 73.4 L481.8 46.4 L493.6 57.2 L488.7 89.6 L500.5 95.0 L508.3 122.0 L510.3 146.8 L509.3 162.0 L493.6 170.6 L473.9 186.8 L459.2 219.2 L452.3 240.8 L429.7 273.2 L414.9 321.8 L400.2 408.2 L277.4 397.4 L139.8 381.2 L41.5 257.0Z';
+const pins=[['Abu Dhabi',313.7,219.2,252,196],['Dubai',402.2,138.2,338,150],['Sharjah',416.9,122.0,360,112],['Ajman',425.8,115.5,388,82],['Ras Al Khaimah',469.0,74.5,440,40]];
+$('#map').setAttribute('aria-label','Map of the UAE marking Dubai, Abu Dhabi, Sharjah, Ajman and Ras Al Khaimah, where we have completed projects');
+$('#map').innerHTML=`<svg viewBox="0 0 560 440"><style>.pulse{transform-box:fill-box;transform-origin:center;animation:mpulse 2.4s ease-out infinite}@keyframes mpulse{0%{transform:scale(.6);opacity:.35}100%{transform:scale(2);opacity:0}}@media (prefers-reduced-motion:reduce){.pulse{animation:none}}</style><defs><pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="var(--line)"/></pattern></defs>
+<rect width="560" height="440" fill="color-mix(in srgb,var(--red) 7%,var(--bg2))"/>
+<path d="${land}" fill="var(--bg)"/><path d="${land}" fill="url(#dots)" stroke="var(--red2)" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="70" y="120" font-family="Saira" font-size="16" fill="var(--mute)" font-style="italic">Arabian Gulf</text>
+<text x="538" y="205" font-family="Saira" font-size="13" fill="var(--mute)" font-style="italic" transform="rotate(90 538 205)">Gulf of Oman</text>
+<text x="150" y="335" font-family="Saira" font-size="13" letter-spacing="4" fill="var(--mute)">UNITED ARAB EMIRATES</text>
+${pins.map(([n,x,y,lx,ly])=>`<g class="mpin"><line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}" stroke="var(--ink)" stroke-width=".6" opacity=".5"/><circle cx="${x}" cy="${y}" r="10" fill="var(--red2)" opacity=".18" class="pulse"/><circle cx="${x}" cy="${y}" r="5" fill="var(--red2)"/><text x="${lx-6}" y="${ly+4}" text-anchor="end" font-family="Manrope" font-size="13" font-weight="600" fill="var(--ink)">${n}</text></g>`).join('')}</svg>`;
 
 /* services */
 const svc=[['Interior design','Concept, space planning and distribution, lighting, complete or partial furnishing and every visual detail.','design'],['Interior architecture & 3D','We turn your brand and personality into 3D environments, and you approve photoreal renders before anything is built.','3d'],['Turnkey fit-out','Research, design, supervision and execution under one contract, from bare shell to handover.','turnkey'],['Fabrication & joinery','Bespoke joinery made in our own Dubai workshop, however unique or extraordinary the brief.','joinery'],['Events & exhibitions','Event and exhibition production: stands, stages, kiosks and brand environments, designed and built in-house.','exhib']];
