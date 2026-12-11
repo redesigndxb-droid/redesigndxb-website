@@ -74,7 +74,17 @@ export async function onRequestGet({ request, env }) {
     facebook: { fromSite: sumRefs(FB), fromLink: sumPath(/^\/facebook\/?$/i) }
   };
   for (const k in social) social[k].total = social[k].fromSite + social[k].fromLink;
+  // Returning visits: counted by the website itself (/api/return), one per comeback visit, stored per Dubai date.
+  let returning = null;
+  if (env.STATS) {
+    const today = new Date(Date.now() + 4 * 36e5);
+    const keys = [];
+    for (let i = 0; i < days; i++) keys.push('ret:' + new Date(today.getTime() - i * 864e5).toISOString().slice(0, 10));
+    const vals = await Promise.all(keys.map(k => env.STATS.get(k)));
+    returning = vals.reduce((s, v) => s + (parseInt(v) || 0), 0);
+  }
   return json({
+    returning,
     social,
     user: user.email, days,
     views: t.count, visits: t.sum.visits,
