@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1000" viewBox="0 0 1400 1000">
+<defs><pattern id="g" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#1c1a19" stroke-opacity=".06" stroke-width=".6"/></pattern></defs>
+<rect width="1400" height="1000" fill="url(#g)"/>
+<g fill="none" stroke="#1c1a19" stroke-opacity=".42" stroke-linecap="square">
+<g stroke-width="14">
+<path d="M53 80H180M380 80H820M980 80H1150M1250 80H1347"/>
+<path d="M53 920H150M520 920H720M900 920H1060M1260 920H1347"/>
+<path d="M60 73V170M60 350V560M60 800V927"/>
+<path d="M1340 73V470M1340 540V640M1340 840V927"/>
+</g>
+<g stroke-width="7">
+<path d="M60 440H400M480 440H760M840 440H1100M1180 440H1340"/>
+<path d="M500 80V240M500 290V340M500 410V440"/>
+<path d="M500 300H720M720 80V440M1060 80V440"/>
+<path d="M1060 300H1100M1170 300H1340"/>
+<path d="M640 760V920M960 560H1000M1100 560H1340M980 560V620M980 760V920"/>
+</g>
+</g>
+<g fill="none" stroke="#1c1a19" stroke-opacity=".55" stroke-width=".9">
+<path d="M180 74H380M180 80H380M180 86H380M820 74H980M820 80H980M820 86H980M1150 74H1250M1150 80H1250M1150 86H1250"/>
+<path d="M150 914H520M150 920H520M150 926H520M720 914H900M720 920H900M720 926H900M1060 914H1260M1060 920H1260M1060 926H1260"/>
+<path d="M54 170V350M60 170V350M66 170V350M54 560V800M60 560V800M66 560V800M1334 640V840M1340 640V840M1346 640V840"/>
+</g>
+<g fill="none" stroke="#ba3430" stroke-opacity=".8" stroke-width="1">
+<path d="M400 440V360M480 440A80 80 0 0 0 400 360"/>
+<path d="M840 440V360M760 440A80 80 0 0 1 840 360"/>
+<path d="M1100 440V360M1180 440A80 80 0 0 0 1100 360"/>
+<path d="M500 240H550M500 290A50 50 0 0 0 550 240"/>
+<path d="M500 340H570M500 410A70 70 0 0 0 570 340"/>
+<path d="M1100 300V230M1170 300A70 70 0 0 0 1100 230"/>
+<path d="M1340 470H1270M1340 540A70 70 0 0 1 1270 470"/>
+</g>
+<g fill="none" stroke="#1c1a19" stroke-opacity=".5" stroke-width=".9">
+<rect x="190" y="95" width="180" height="200" rx="4"/><rect x="200" y="103" width="75" height="35" rx="6"/><rect x="285" y="103" width="75" height="35" rx="6"/><path d="M190 175H370M190 185H370"/>
+<rect x="150" y="95" width="35" height="35"/><rect x="375" y="95" width="35" height="35"/>
+<rect x="585" y="90" width="125" height="70" rx="10"/><rect x="595" y="98" width="105" height="54" rx="22"/>
+<rect x="600" y="240" width="110" height="45"/><ellipse cx="655" cy="262" rx="22" ry="14"/>
+<rect x="515" y="92" width="40" height="18" rx="3"/><ellipse cx="535" cy="132" rx="16" ry="22"/>
+<rect x="510" y="310" width="200" height="30"/><path d="M520 310L530 340M540 310L550 340M560 310L570 340M580 310L590 340M600 310L610 340M620 310L630 340M640 310L650 340M660 310L670 340M680 310L690 340"/>
+<rect x="820" y="95" width="140" height="200" rx="4"/><rect x="835" y="103" width="110" height="35" rx="6"/><path d="M820 175H960"/>
+<rect x="735" y="95" width="55" height="160"/><path d="M735 95L790 255M790 95L735 255"/>
+<rect x="995" y="320" width="55" height="100"/><circle cx="975" cy="370" r="14"/>
+<rect x="1260" y="90" width="72" height="72"/><path d="M1260 90L1332 162M1332 90L1260 162"/><circle cx="1296" cy="126" r="5"/>
+<rect x="1075" y="92" width="40" height="18" rx="3"/><ellipse cx="1095" cy="132" rx="16" ry="22"/>
+<rect x="1190" y="245" width="100" height="45"/><ellipse cx="1240" cy="267" rx="22" ry="14"/>
+<rect x="1240" y="320" width="44" height="44"/><circle cx="1262" cy="342" r="15"/><rect x="1288" y="320" width="44" height="44"/><circle cx="1310" cy="342" r="15"/>
+<rect x="74" y="570" width="70" height="250" rx="6"/><path d="M96 570V820"/><path d="M74 650H144M74 735H144"/>
+<rect x="180" y="590" width="300" height="250" stroke-dasharray="6 5"/>
+<rect x="230" y="645" width="110" height="140" rx="8"/>
+<rect x="390" y="610" width="70" height="70" rx="10"/><rect x="390" y="750" width="70" height="70" rx="10"/>
+<rect x="74" y="455" width="320" height="40"/>
+<rect x="720" y="660" width="180" height="90" rx="6"/>
+<rect x="738" y="634" width="34" height="20" rx="4"/><rect x="793" y="634" width="34" height="20" rx="4"/><rect x="848" y="634" width="34" height="20" rx="4"/>
+<rect x="738" y="756" width="34" height="20" rx="4"/><rect x="793" y="756" width="34" height="20" rx="4"/><rect x="848" y="756" width="34" height="20" rx="4"/>
+<rect x="694" y="690" width="20" height="30" rx="4"/><rect x="906" y="690" width="20" height="30" rx="4"/>
+<rect x="1280" y="575" width="52" height="280"/><circle cx="1306" cy="610" r="10"/><circle cx="1306" cy="640" r="10"/><circle cx="1306" cy="670" r="10"/><circle cx="1306" cy="700" r="10"/>
+<rect x="1291" y="760" width="32" height="60" rx="4"/>
+<rect x="995" y="860" width="337" height="52"/><rect x="1080" y="675" width="140" height="70"/>
+<rect x="995" y="575" width="0" height="0"/>
+</g>
+<g font-family="Manrope,Arial,sans-serif" font-size="11" letter-spacing="2" fill="#1c1a19" fill-opacity=".6" text-anchor="middle">
+<text x="280" y="370">MASTER BEDROOM</text><text x="280" y="386" letter-spacing="1" fill-opacity=".45">4.40 × 3.60</text>
+<text x="640" y="214">BATH</text>
+<text x="610" y="392">WALK-IN</text>
+<text x="890" y="330">BEDROOM 2</text><text x="890" y="346" letter-spacing="1" fill-opacity=".45">3.40 × 3.60</text>
+<text x="1165" y="200">BATH</text>
+<text x="1255" y="412">LAUNDRY</text>
+<text x="545" y="880">LIVING</text><text x="545" y="896" letter-spacing="1" fill-opacity=".45">5.80 × 4.80</text>
+<text x="810" y="850">DINING</text>
+<text x="1150" y="800">KITCHEN</text><text x="1150" y="816" letter-spacing="1" fill-opacity=".45">3.60 × 3.60</text>
+<text x="980" y="506">HALL</text>
+<text x="1290" y="506">ENTRY</text>
+</g>
+<g stroke="#ba3430" stroke-opacity=".75" stroke-width=".9" fill="none">
+<path d="M60 45H1340M60 38V52M500 38V52M720 38V52M1060 38V52M1340 38V52"/>
+<path d="M60 958H1340M60 951V965M640 951V965M980 951V965M1340 951V965"/>
+<path d="M28 80V920M21 80H35M21 440H35M21 920H35"/>
+</g>
+<g font-family="Manrope,Arial,sans-serif" font-size="11" fill="#ba3430" fill-opacity=".85" text-anchor="middle">
+<text x="280" y="38">4,400</text><text x="610" y="38">2,200</text><text x="890" y="38">3,400</text><text x="1200" y="38">2,800</text>
+<text x="350" y="976">5,800</text><text x="810" y="976">3,400</text><text x="1160" y="976">3,600</text>
+<text x="18" y="260" transform="rotate(-90 18 260)">3,600</text><text x="18" y="680" transform="rotate(-90 18 680)">4,800</text>
+</g>
+<g transform="translate(1370 60)" fill="none" stroke="#1c1a19" stroke-opacity=".55" stroke-width=".9"><circle r="14"/><path d="M0 -12L5 6L0 2L-5 6Z" fill="#1c1a19" fill-opacity=".55"/></g>
+<text x="1370" y="92" font-family="Manrope,Arial,sans-serif" font-size="10" fill="#1c1a19" fill-opacity=".55" text-anchor="middle">N</text>
+</svg>
