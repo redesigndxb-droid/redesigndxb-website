@@ -434,7 +434,7 @@ async function makePdf(){
  T(`Estimated range (±10%):  AED ${money(result.lo)} – ${money(result.hi)}`,66,top,{b:1});top+=22;
  const notes=['Approximate estimate generated online at redesigndxb.com. This is not a tax invoice. Prices in AED, excluding VAT.',
   'Transport, items marked "Site visit" and any extras will be priced in your official quotation after a free site visit and measurement.',
-  'Questions? Call or WhatsApp +971 54 444 2490 or email redesigndxb@gmail.com.'];
+  'Questions? Call or WhatsApp +971 54 444 2490 or email estimate@redesigndxb.com.'];
  const wrap=(t,sz,max)=>{const out=[];let ln='';for(const w of safe(t).split(' ')){const tr=ln?ln+' '+w:w;if(F.widthOfTextAtSize(tr,sz)>max&&ln){out.push(ln);ln=w}else ln=tr}ln&&out.push(ln);return out};
  notes.forEach(t=>{wrap(t,7.5,312).forEach(l=>{if(top>765)newPage();T(l,66,top,{s:7.5,col:grey});top+=10});top+=3});
  const out=await doc.save();
