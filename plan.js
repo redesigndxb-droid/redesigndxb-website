@@ -1,7 +1,7 @@
 /* hidden floor plan: an architectural plan lies under the empty parts of the page and is revealed in a soft circle around the mouse (or under the finger on phones and tablets) */
 (()=>{
 const layer=document.createElement('div');layer.setAttribute('aria-hidden','true');
-layer.style.cssText='position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(img/plan.svg) center 0/1400px 1000px repeat;opacity:0;--mx:-999px;--my:-999px;--r:190px;'+
+layer.style.cssText='position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(img/plan.svg?v=2) center 0/1400px 1000px repeat;opacity:0;--mx:-999px;--my:-999px;--r:190px;'+
  '-webkit-mask-image:radial-gradient(circle var(--r) at var(--mx) var(--my),#000 0,rgba(0,0,0,.9) 40%,transparent 100%);mask-image:radial-gradient(circle var(--r) at var(--mx) var(--my),#000 0,rgba(0,0,0,.9) 40%,transparent 100%)';
 document.body.prepend(layer);
 const st=document.createElement('style');st.textContent=':root[data-theme=dark] .fp-layer{filter:invert(1) hue-rotate(180deg)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .fp-layer{filter:invert(1) hue-rotate(180deg)}}';

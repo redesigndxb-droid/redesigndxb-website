@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1000" viewBox="0 0 1400 1000">
-<defs><pattern id="g" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#1c1a19" stroke-opacity=".06" stroke-width=".6"/></pattern></defs>
+<defs><pattern id="g" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#e2d9cb" stroke-width=".5"/></pattern></defs>
 <rect width="1400" height="1000" fill="url(#g)"/>
-<g fill="none" stroke="#1c1a19" stroke-opacity=".42" stroke-linecap="square">
-<g stroke-width="14">
+<g fill="none" stroke="#cbbca5" stroke-linecap="square">
+<g stroke-width="4">
 <path d="M53 80H180M380 80H820M980 80H1150M1250 80H1347"/>
 <path d="M53 920H150M520 920H720M900 920H1060M1260 920H1347"/>
 <path d="M60 73V170M60 350V560M60 800V927"/>
 <path d="M1340 73V470M1340 540V640M1340 840V927"/>
 </g>
-<g stroke-width="7">
+<g stroke-width="2.2">
 <path d="M60 440H400M480 440H760M840 440H1100M1180 440H1340"/>
 <path d="M500 80V240M500 290V340M500 410V440"/>
 <path d="M500 300H720M720 80V440M1060 80V440"/>
@@ -16,12 +16,12 @@
 <path d="M640 760V920M960 560H1000M1100 560H1340M980 560V620M980 760V920"/>
 </g>
 </g>
-<g fill="none" stroke="#1c1a19" stroke-opacity=".55" stroke-width=".9">
-<path d="M180 74H380M180 80H380M180 86H380M820 74H980M820 80H980M820 86H980M1150 74H1250M1150 80H1250M1150 86H1250"/>
-<path d="M150 914H520M150 920H520M150 926H520M720 914H900M720 920H900M720 926H900M1060 914H1260M1060 920H1260M1060 926H1260"/>
-<path d="M54 170V350M60 170V350M66 170V350M54 560V800M60 560V800M66 560V800M1334 640V840M1340 640V840M1346 640V840"/>
+<g fill="none" stroke="#cbbca5" stroke-width=".6">
+<path d="M180 77.5H380M180 80H380M180 82.5H380M820 77.5H980M820 80H980M820 82.5H980M1150 77.5H1250M1150 80H1250M1150 82.5H1250"/>
+<path d="M150 917.5H520M150 920H520M150 922.5H520M720 917.5H900M720 920H900M720 922.5H900M1060 917.5H1260M1060 920H1260M1060 922.5H1260"/>
+<path d="M57.5 170V350M60 170V350M62.5 170V350M57.5 560V800M60 560V800M62.5 560V800M1337.5 640V840M1340 640V840M1342.5 640V840"/>
 </g>
-<g fill="none" stroke="#ba3430" stroke-opacity=".8" stroke-width="1">
+<g fill="none" stroke="#cbbca5" stroke-width=".7">
 <path d="M400 440V360M480 440A80 80 0 0 0 400 360"/>
 <path d="M840 440V360M760 440A80 80 0 0 1 840 360"/>
 <path d="M1100 440V360M1180 440A80 80 0 0 0 1100 360"/>
@@ -30,7 +30,7 @@
 <path d="M1100 300V230M1170 300A70 70 0 0 0 1100 230"/>
 <path d="M1340 470H1270M1340 540A70 70 0 0 1 1270 470"/>
 </g>
-<g fill="none" stroke="#1c1a19" stroke-opacity=".5" stroke-width=".9">
+<g fill="none" stroke="#cbbca5" stroke-width=".6">
 <rect x="190" y="95" width="180" height="200" rx="4"/><rect x="200" y="103" width="75" height="35" rx="6"/><rect x="285" y="103" width="75" height="35" rx="6"/><path d="M190 175H370M190 185H370"/>
 <rect x="150" y="95" width="35" height="35"/><rect x="375" y="95" width="35" height="35"/>
 <rect x="585" y="90" width="125" height="70" rx="10"/><rect x="595" y="98" width="105" height="54" rx="22"/>
@@ -58,29 +58,29 @@
 <rect x="995" y="860" width="337" height="52"/><rect x="1080" y="675" width="140" height="70"/>
 <rect x="995" y="575" width="0" height="0"/>
 </g>
-<g font-family="Manrope,Arial,sans-serif" font-size="11" letter-spacing="2" fill="#1c1a19" fill-opacity=".6" text-anchor="middle">
-<text x="280" y="370">MASTER BEDROOM</text><text x="280" y="386" letter-spacing="1" fill-opacity=".45">4.40 × 3.60</text>
+<g font-family="Manrope,Arial,sans-serif" font-size="11" letter-spacing="2" fill="#bfae94" text-anchor="middle">
+<text x="280" y="370">MASTER BEDROOM</text><text x="280" y="386" letter-spacing="1">4.40 × 3.60</text>
 <text x="640" y="214">BATH</text>
 <text x="610" y="392">WALK-IN</text>
-<text x="890" y="330">BEDROOM 2</text><text x="890" y="346" letter-spacing="1" fill-opacity=".45">3.40 × 3.60</text>
+<text x="890" y="330">BEDROOM 2</text><text x="890" y="346" letter-spacing="1">3.40 × 3.60</text>
 <text x="1165" y="200">BATH</text>
 <text x="1255" y="412">LAUNDRY</text>
-<text x="545" y="880">LIVING</text><text x="545" y="896" letter-spacing="1" fill-opacity=".45">5.80 × 4.80</text>
+<text x="545" y="880">LIVING</text><text x="545" y="896" letter-spacing="1">5.80 × 4.80</text>
 <text x="810" y="850">DINING</text>
-<text x="1150" y="800">KITCHEN</text><text x="1150" y="816" letter-spacing="1" fill-opacity=".45">3.60 × 3.60</text>
+<text x="1150" y="800">KITCHEN</text><text x="1150" y="816" letter-spacing="1">3.60 × 3.60</text>
 <text x="980" y="506">HALL</text>
 <text x="1290" y="506">ENTRY</text>
 </g>
-<g stroke="#ba3430" stroke-opacity=".75" stroke-width=".9" fill="none">
+<g stroke="#cbbca5" stroke-width=".6" fill="none">
 <path d="M60 45H1340M60 38V52M500 38V52M720 38V52M1060 38V52M1340 38V52"/>
 <path d="M60 958H1340M60 951V965M640 951V965M980 951V965M1340 951V965"/>
 <path d="M28 80V920M21 80H35M21 440H35M21 920H35"/>
 </g>
-<g font-family="Manrope,Arial,sans-serif" font-size="11" fill="#ba3430" fill-opacity=".85" text-anchor="middle">
+<g font-family="Manrope,Arial,sans-serif" font-size="11" fill="#bfae94" text-anchor="middle">
 <text x="280" y="38">4,400</text><text x="610" y="38">2,200</text><text x="890" y="38">3,400</text><text x="1200" y="38">2,800</text>
 <text x="350" y="976">5,800</text><text x="810" y="976">3,400</text><text x="1160" y="976">3,600</text>
 <text x="18" y="260" transform="rotate(-90 18 260)">3,600</text><text x="18" y="680" transform="rotate(-90 18 680)">4,800</text>
 </g>
-<g transform="translate(1370 60)" fill="none" stroke="#1c1a19" stroke-opacity=".55" stroke-width=".9"><circle r="14"/><path d="M0 -12L5 6L0 2L-5 6Z" fill="#1c1a19" fill-opacity=".55"/></g>
-<text x="1370" y="92" font-family="Manrope,Arial,sans-serif" font-size="10" fill="#1c1a19" fill-opacity=".55" text-anchor="middle">N</text>
+<g transform="translate(1370 60)" fill="none" stroke="#cbbca5" stroke-width=".6"><circle r="14"/><path d="M0 -12L5 6L0 2L-5 6Z" fill="#bfae94"/></g>
+<text x="1370" y="92" font-family="Manrope,Arial,sans-serif" font-size="10" fill="#bfae94" text-anchor="middle">N</text>
 </svg>
