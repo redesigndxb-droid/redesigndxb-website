@@ -1,25 +1,33 @@
-/* laser level cursor: hairline red cross whose crossing point slides along each line with the mouse's position on screen (centre of screen = centre of line); arms fade at their ends; a click jots a small grey hand-written measurement on a diagonal */
+/* laser level cursor: hairline red cross whose crossing point slides along each line with the mouse's position on screen (centre of screen = centre of line); arms fade at their ends (on phones and tablets it appears under the finger while touching and fades when the finger lifts); a click or touch jots a small grey hand-written measurement on a diagonal */
 (()=>{
-if(!matchMedia('(pointer:fine)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const fine=matchMedia('(pointer:fine)').matches;
 const FONT='Architects Daughter';
 const lk=document.createElement('link');lk.rel='stylesheet';lk.href='https://fonts.googleapis.com/css2?family=Architects+Daughter&display=swap';document.head.appendChild(lk);
 document.fonts&&document.fonts.load('14px "'+FONT+'"').catch(()=>{});
 const cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');
-cv.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:35';
+cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:35';
 document.body.appendChild(cv);const ctx=cv.getContext('2d');
-const HL=525,VL=405,MIN=40,RGB='186,36,42',GREY='128,121,114';
+let HL=525,VL=405;const MIN=40,RGB='186,36,42',GREY='128,121,114';
 let W=0,H=0,dpr=1,tgt=null,p=null,vis=0,on=false,marks=[],raf=0,fx=.5,fy=.5;
-const size=()=>{dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);wake()};
+const size=()=>{dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);HL=Math.min(525,W*.85);VL=Math.min(405,H*.5);wake()};
 addEventListener('resize',size);
+let fade=.15,lastTouch=0;
+const jot=(x,y)=>{const n=Math.round((300+Math.random()*5600)/5)*5;marks.push({x,y,t:performance.now(),n:n.toLocaleString('en-US')+' mm'});if(marks.length>8)marks.shift()};
+if(fine){
 document.addEventListener('mousemove',e=>{tgt={x:e.clientX,y:e.clientY};if(!p)p={...tgt};on=true;wake()},{passive:true});
-document.documentElement.addEventListener('mouseleave',()=>{on=false;wake()});
-document.addEventListener('mousedown',e=>{if(e.button!==0)return;const n=Math.round((300+Math.random()*5600)/5)*5;
- marks.push({x:e.clientX,y:e.clientY,t:performance.now(),n:n.toLocaleString('en-US')+' mm'});if(marks.length>8)marks.shift();wake()},{passive:true});
+document.documentElement.addEventListener('mouseleave',()=>{fade=.15;on=false;wake()});
+document.addEventListener('mousedown',e=>{if(e.button!==0||performance.now()-lastTouch<800)return;fade=.15;jot(e.clientX,e.clientY);wake()},{passive:true});
+}
+document.addEventListener('touchstart',e=>{const t=e.touches[0];if(!t)return;lastTouch=performance.now();fade=.2;tgt={x:t.clientX,y:t.clientY};p={...tgt};fx=tgt.x/W;fy=tgt.y/H;on=true;jot(tgt.x,tgt.y);wake()},{passive:true});
+document.addEventListener('touchmove',e=>{const t=e.touches[0];if(!t)return;tgt={x:t.clientX,y:t.clientY};wake()},{passive:true});
+const lift=e=>{if(e.touches.length)return;fade=.06;on=false;wake()};
+document.addEventListener('touchend',lift,{passive:true});document.addEventListener('touchcancel',lift,{passive:true});
 function arm(x,y,dx,dy,len,a){const ex=x+dx*len,ey=y+dy*len,g=ctx.createLinearGradient(x,y,ex,ey);
  g.addColorStop(0,'rgba('+RGB+','+.95*a+')');g.addColorStop(.55,'rgba('+RGB+','+.8*a+')');g.addColorStop(1,'rgba('+RGB+',0)');
  ctx.strokeStyle=g;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ex,ey);ctx.stroke()}
 function frame(now){raf=0;ctx.clearRect(0,0,W,H);let busy=false;
- vis+=((on?1:0)-vis)*.15;if(Math.abs((on?1:0)-vis)>.01)busy=true;
+ vis+=((on?1:0)-vis)*(on?.2:fade);if(Math.abs((on?1:0)-vis)>.01)busy=true;
  if(p&&tgt){p.x+=(tgt.x-p.x)*.45;p.y+=(tgt.y-p.y)*.45;if(Math.abs(tgt.x-p.x)+Math.abs(tgt.y-p.y)>.3)busy=true}
  if(p&&vis>.01){const x=Math.round(p.x)+.5,y=Math.round(p.y)+.5;const tx=Math.min(1,Math.max(0,p.x/W)),ty=Math.min(1,Math.max(0,p.y/H));fx+=(tx-fx)*.12;fy+=(ty-fy)*.12;if(Math.abs(tx-fx)+Math.abs(ty-fy)>.001)busy=true;
   const L=MIN+(HL-2*MIN)*fx,U=MIN+(VL-2*MIN)*fy;arm(x,y,-1,0,L,vis);arm(x,y,1,0,HL-L,vis);arm(x,y,0,-1,U,vis);arm(x,y,0,1,VL-U,vis)}
