@@ -40,8 +40,9 @@ $('#cards').innerHTML=svc.map(([t,d,k],i)=>`<a class="scard" href="${SL[k]}"><di
 
 
 /* recent work: one gallery of all photos */
-const work=Array.from({length:21},(_,i)=>'work-'+String(i+1).padStart(2,'0'));
-$('#pgrid').innerHTML=work.map((k,i)=>`<button type="button" class="wtile${i===0?' big':''}" data-i="${i}" aria-label="View photo ${i+1} of ${work.length}"><img src="img/${k}${i===0?'':'-s'}.jpg" alt="Re Design Interiors project photo ${i+1}" loading="lazy"></button>`).join('');
+const work=Array.from({length:33},(_,i)=>'work-'+String(i+1).padStart(2,'0'));
+const WALT={22:'Office reception with herringbone floor and glass partitions',23:'Office entrance with timber wall panelling and cove lighting',24:'Manager office with leather chairs and display shelving',25:'Office corridor with glass offices and timber slat wall',26:'Frosted glass office partitions and meeting room',27:'Office reception desk with fluted panelling and waiting area',28:'Office reception with timber feature wall and glass partition',29:'Mall kiosk with custom curved counter',30:'Property exhibition stand in a shopping mall',31:'Exhibition stand with timber frame, lounge and screens',32:'Sales gallery with scale model display table',33:'Sales centre with model tables and city view'};
+$('#pgrid').innerHTML=work.map((k,i)=>`<button type="button" class="wtile${i===0?' big':''}" data-i="${i}" aria-label="View photo ${i+1} of ${work.length}"><img src="img/${k}${i===0?'':'-s'}.jpg" alt="${(WALT[i+1]||'Re Design Interiors project photo '+(i+1))+' – Re Design Interiors, Dubai'}" loading="lazy"></button>`).join('');
 
 /* gallery */
 const lbx=$('#lb');let gi=0;
