@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Demo · Recent work stretch gallery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,200;0,300;0,400;0,500;0,600;1,300;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f6f3ec;--ink:#1c1a19;--mute:#6b645d;--line:#d9d1c6;--red:#ba3430}
 *{box-sizing:border-box}
@@ -37,7 +37,7 @@ h2 em{font-style:italic;color:var(--red)}
 .p::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,18,17,.55),transparent 32%,transparent 62%,rgba(20,18,17,.7));opacity:0;transition:opacity .6s}
 .p.on::after{opacity:1}
 /* collapsed label: vertical, like the reference */
-.p .v{position:absolute;top:22px;left:50%;transform:translateX(-50%) rotate(180deg);writing-mode:vertical-rl;color:#fff;font:500 13px Saira,sans-serif;letter-spacing:.12em;white-space:nowrap;z-index:2;transition:opacity .35s;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.p .v{position:absolute;top:22px;left:50%;transform:translateX(-50%) rotate(180deg);writing-mode:vertical-rl;color:#fff;font:300 13px Saira,sans-serif;letter-spacing:.14em;white-space:nowrap;z-index:2;transition:opacity .35s;text-shadow:0 1px 8px rgba(0,0,0,.5)}
 .p .v b{font-weight:600;color:#f3d2cf;margin-bottom:10px;display:inline-block}
 .p.on .v{opacity:0}
 /* expanded caption */
@@ -45,8 +45,8 @@ h2 em{font-style:italic;color:var(--red)}
 .p .cap.t{top:clamp(18px,2.4vw,30px)}
 .p .cap.b{bottom:clamp(18px,2.4vw,30px);display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
 .p.on .cap{opacity:1;transform:none}
-.cap h3{font:500 clamp(22px,2.4vw,34px)/1.1 Saira,sans-serif;margin:0;max-width:22ch}
-.cap .tag{font:500 12px Manrope;letter-spacing:.14em;text-transform:uppercase;opacity:.85;margin-top:8px;display:block}
+.cap h3{font:200 clamp(26px,2.8vw,40px)/1.1 Saira,sans-serif;letter-spacing:.01em;margin:0;max-width:22ch}
+.cap .tag{font:400 11px Manrope;letter-spacing:.14em;text-transform:uppercase;opacity:.85;margin-top:8px;display:block}
 .cap .num{font:300 clamp(64px,9vw,140px)/.8 Saira,sans-serif;letter-spacing:-.03em;opacity:.95}
 .cap .num small{font-size:.22em;letter-spacing:.06em;opacity:.7;margin-left:6px}
 .cap .view{font:500 12px Manrope;letter-spacing:.14em;text-transform:uppercase;border:1px solid rgba(255,255,255,.6);padding:9px 14px;white-space:nowrap}
@@ -138,9 +138,8 @@ function render(){
   const list=items.slice(set*PER,set*PER+PER);
   acc.innerHTML=list.map((it,k)=>{const idx=set*PER+k;return `<div class="p${k===0?' on':''}" tabindex="0" data-i="${idx}" role="button" aria-label="${it.t}">
     <img src="${IMG}${it.f}${k===0?'':'-s'}.jpg" data-full="${IMG}${it.f}.jpg" alt="${it.t} – Re Design Interiors, Dubai" loading="lazy">
-    <span class="v"><b>${String(idx+1).padStart(2,'0')}</b>${it.tag}</span>
-    <div class="cap t"><h3>${it.t}</h3><span class="tag">${it.tag} · UAE</span></div>
-    <div class="cap b"><span class="num">${String(idx+1).padStart(2,'0')}<small>/ ${items.length}</small></span><span class="view">View photo</span></div></div>`}).join('');
+    <span class="v">${it.tag}</span>
+    <div class="cap t"><h3>${it.t}</h3><span class="tag">${it.tag} · UAE</span></div></div>`}).join('');
   document.getElementById('setLbl').textContent=`${set+1} / ${SETS}`;
   [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===set));
 }
