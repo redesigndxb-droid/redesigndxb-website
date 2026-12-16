@@ -46,6 +46,23 @@ h2 em{font-style:italic;color:var(--red)}
 .more button{background:none;border:0;border-bottom:1px solid var(--ink);color:var(--ink);font:400 15px Saira;padding:2px 0;cursor:pointer;letter-spacing:.02em}
 .more button:hover{color:var(--red);border-color:var(--red)}
 
+/* down arrow: next set of photos */
+.more{display:grid;grid-template-columns:1fr auto 1fr}
+.more>span{justify-self:start}.more>#all{justify-self:end}
+.down{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;cursor:pointer;color:var(--ink);font:400 12px Manrope;letter-spacing:.14em;text-transform:uppercase;padding:0}
+.down i{width:54px;height:54px;border-radius:50%;border:1px solid var(--ink);display:grid;place-items:center;transition:background .3s,color .3s,transform .5s cubic-bezier(.22,.8,.2,1);animation:bob 2.2s ease-in-out infinite}
+.down svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.4;transition:transform .5s cubic-bezier(.22,.8,.2,1)}
+.down:hover i{background:var(--ink);color:var(--bg);animation-play-state:paused}
+.down.up svg{transform:rotate(180deg)}
+.down small{font:inherit;color:var(--mute);letter-spacing:.1em}
+.more .down{border:0;font:400 12px Manrope;padding:0;letter-spacing:.14em}
+.more .down:hover{color:var(--ink)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+/* photos swapping */
+.mosaic.in .t.out{opacity:0;transform:scale(.94);transition:opacity .45s ease,transform .45s ease;transition-delay:calc(var(--d)*30ms)}
+.mosaic.in .t.back{transition:opacity .7s cubic-bezier(.22,.8,.2,1),transform .7s cubic-bezier(.22,.8,.2,1),z-index 0s .5s;transition-delay:calc(var(--d)*45ms),calc(var(--d)*45ms),.5s}
+@media (max-width:760px){.more{grid-template-columns:1fr 1fr;row-gap:22px}.down{grid-column:1/-1;grid-row:1}}
+
 /* lightbox */
 .lb{position:fixed;inset:0;background:rgba(12,11,10,.94);display:grid;place-items:center;z-index:50;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
 .lb.open{opacity:1;visibility:visible;transition:opacity .35s}
@@ -73,7 +90,7 @@ h2 em{font-style:italic;color:var(--red)}
     <p class="lead">Offices, showrooms, retail, exhibitions and events we have designed and built across the UAE.</p>
   </div>
   <div class="mosaic" id="mosaic" aria-label="Recent projects"></div>
-  <div class="more"><span>Hover to bring a project to life.</span><button type="button" id="all">See all 33 photos</button></div>
+  <div class="more"><span>Hover to bring a project to life.</span><button type="button" class="down" id="down" aria-label="Show more projects"><i><svg viewBox="0 0 24 24"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5"/></svg></i><small id="downLbl">More projects · 1 / 2</small></button><button type="button" id="all">See all 33 photos</button></div>
 </div></section>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer"><button class="x" id="lbx" aria-label="Close">×</button><button class="pv" id="lbp" aria-label="Previous">‹</button><img id="lbi" alt=""><button class="nx" id="lbn" aria-label="Next">›</button><p id="lbc"></p></div>
@@ -115,6 +132,25 @@ M.addEventListener('click',e=>{const t=e.target.closest('.t');if(!t)return;
   lbShow(ALL.indexOf(+t.dataset.n))});
 M.addEventListener('keydown',e=>{if(e.key==='Enter'){const t=e.target.closest('.t');t&&lbShow(ALL.indexOf(+t.dataset.n))}});
 document.addEventListener('click',e=>{if(touch&&!e.target.closest('.t')&&!e.target.closest('.lb'))on(null)});
+// second set of photos for the same boxes (the arrow swaps them)
+const SETS=[L.map(x=>x[4]),[22,16,26,32,21,13,1,6,9,17,15,10,3,29,7,18,30,31,12]];
+let cur=0,busy=false;
+const down=document.getElementById('down'),downLbl=document.getElementById('downLbl');
+function preload(k){SETS[k].forEach((n,i)=>{const a=L[i][1]*L[i][3];new Image().src=IMG+'work-'+String(n).padStart(2,'0')+(a>=6?'':'-s')+'.jpg'})}
+setTimeout(()=>preload(1),2500);
+down.addEventListener('click',()=>{
+  if(busy)return;busy=true;on(null);const next=(cur+1)%SETS.length;
+  tiles.forEach(t=>{t.classList.remove('back');t.classList.add('out')});
+  setTimeout(()=>{
+    tiles.forEach((t,i)=>{const n=SETS[next][i],a=L[i][1]*L[i][3],img=t.querySelector('img');
+      img.src=IMG+'work-'+String(n).padStart(2,'0')+(a>=6?'':'-s')+'.jpg';img.alt=NAMES[n]+' – Re Design Interiors, Dubai';
+      t.dataset.n=n;t.setAttribute('aria-label',NAMES[n]);t.querySelector('.c').textContent=NAMES[n];
+      t.classList.add('back');t.classList.remove('out')});
+    cur=next;downLbl.textContent=cur===SETS.length-1?'Back to start · '+(cur+1)+' / '+SETS.length:'More projects · '+(cur+1)+' / '+SETS.length;
+    down.classList.toggle('up',cur===SETS.length-1);
+    setTimeout(()=>{busy=false},1400);
+  },450+tiles.length*30);
+});
 // viewer
 const lb=document.getElementById('lb'),lbi=document.getElementById('lbi'),lbc=document.getElementById('lbc');let li=0;
 function lbShow(i){li=(i+ALL.length)%ALL.length;const n=ALL[li];lbi.src=IMG+'work-'+String(n).padStart(2,'0')+'.jpg';lbi.alt=NAMES[n];lbc.textContent=NAMES[n];lb.classList.add('open')}
