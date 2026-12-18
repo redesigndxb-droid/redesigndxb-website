@@ -83,7 +83,18 @@ export async function onRequestGet({ request, env }) {
     const vals = await Promise.all(keys.map(k => env.STATS.get(k)));
     returning = vals.reduce((s, v) => s + (parseInt(v) || 0), 0);
   }
+  // Website actions counted by /api/event (estimate sent, contact form, WhatsApp click, call click), per Dubai date.
+  let events = null;
+  if (env.STATS) {
+    const today = new Date(Date.now() + 4 * 36e5);
+    const dates = [];
+    for (let i = 0; i < days; i++) dates.push(new Date(today.getTime() - i * 864e5).toISOString().slice(0, 10));
+    const sum = async t => (await Promise.all(dates.map(d => env.STATS.get('ev:' + t + ':' + d)))).reduce((s, v) => s + (parseInt(v) || 0), 0);
+    events = {};
+    for (const t of ['est', 'form', 'wa', 'call']) events[t] = { total: await sum(t), fromAds: await sum(t + '_ad') };
+  }
   return json({
+    events,
     returning,
     social,
     user: user.email, days,
