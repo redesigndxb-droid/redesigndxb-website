@@ -7,8 +7,20 @@ t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
 document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init','3554355461436650');
 fbq('track','PageView');
-/* helper other scripts can call safely */
-window.rdTrack=function(ev,params){try{window.fbq&&fbq('track',ev,params||{})}catch(e){}};
+/* remember if this visit came from a Meta ad (links tagged utm_source=meta) */
+try{if(/[?&]utm_source=meta\b/.test(location.search))sessionStorage.setItem('rd_ad','1')}catch(e){}
+/* counts actions for the admin page (redesigndxb.com/admin); your own devices are skipped */
+window.rdEvent=function(t){try{
+  if(localStorage.getItem('rd_owner')==='1')return;
+  var ad=sessionStorage.getItem('rd_ad')==='1'?'&ad=1':'';
+  navigator.sendBeacon('/api/event?t='+t+ad);
+}catch(e){}};
+/* helper other scripts can call safely: sends to Meta and to the admin counter */
+window.rdTrack=function(ev,params){params=params||{};
+  try{window.fbq&&fbq('track',ev,params)}catch(e){}
+  if(ev==='Lead')rdEvent(params.content_name==='Contact form'?'form':'est');
+  else if(ev==='Contact')rdEvent(/phone/i.test(params.content_name||'')?'call':'wa');
+};
 /* WhatsApp and phone link clicks count as Contact */
 document.addEventListener('click',function(e){
   var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;

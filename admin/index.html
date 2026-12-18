@@ -67,7 +67,7 @@ main{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 60px}
 .note{background:var(--tint);border-left:3px solid var(--red);padding:14px 18px;margin-bottom:16px;font-size:14.5px;display:none}
 .note.on{display:block}
 .load{color:var(--mute)}
-@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2,.grid3{grid-template-columns:1fr}}
+@media(max-width:900px){.kpis,.card .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}.grid2,.grid3{grid-template-columns:1fr}}
 @media(max-width:520px){.bar .who{display:none}}
 </style>
 </head>
@@ -86,6 +86,16 @@ main{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 60px}
     <div class="kpi"><small>Page views</small><b id="kPv">–</b><span>All pages opened</span></div>
     <div class="kpi"><small>Estimator views</small><b id="kEst">–</b><span>Instant estimate page</span></div>
     <div class="kpi"><small>Pages per visit</small><b id="kPpv">–</b><span>How far people browse</span></div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px"><h2>Enquiries from the website</h2>
+    <p class="hint" style="margin:-8px 0 14px">Counted by the website from 19 Dec 2026. Your own visits are not counted. “From ads” = the visitor came from a Meta (Facebook / Instagram) ad.</p>
+    <div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr));margin:0">
+      <div class="kpi"><small>Estimates sent</small><b id="eEst">–</b><span id="eEstAd">Instant estimate submitted</span></div>
+      <div class="kpi"><small>WhatsApp clicks</small><b id="eWa">–</b><span id="eWaAd">Tapped a WhatsApp button</span></div>
+      <div class="kpi"><small>Call clicks</small><b id="eCall">–</b><span id="eCallAd">Tapped a phone number</span></div>
+      <div class="kpi"><small>Contact forms</small><b id="eForm">–</b><span id="eFormAd">Enquiry form sent</span></div>
+    </div>
   </div>
 
   <div class="card"><h2>Page views per day</h2><div class="chart" id="chart"></div><div class="axis" id="axis"></div></div>
@@ -135,6 +145,8 @@ async function load(days){
  $('sub').textContent=`Last ${days===1?'24 hours':days+' days'} · updated ${new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`;
  $('kVis').textContent=fmt(d.visits);$('kRet').textContent=d.returning==null?'Setup':fmt(d.returning);$('kPv').textContent=fmt(d.views);
  $('kEst').textContent=fmt(d.pages.filter(p=>/^\/estimate/.test(p.name)).reduce((a,p)=>a+p.views,0));
+ {const E=d.events,set=(k,id,lbl)=>{const e=E&&E[k];$(id).textContent=e?fmt(e.total):'–';$(id+'Ad').textContent=e?(e.total?fmt(e.fromAds)+' from ads · ':'')+lbl:lbl};
+  set('est','eEst','Instant estimate submitted');set('wa','eWa','Tapped a WhatsApp button');set('call','eCall','Tapped a phone number');set('form','eForm','Enquiry form sent');}
  $('kPpv').textContent=d.visits?(d.views/d.visits).toFixed(1):'–';
  const max=Math.max(1,...d.byDay.map(x=>x.views));
  $('chart').innerHTML=d.byDay.length?d.byDay.map(x=>`<div class="c"><em>${x.name}: ${fmt(x.views)} views · ${fmt(x.visits)} visits</em><i style="height:${(x.views/max*100).toFixed(1)}%"></i></div>`).join(''):'<p class="empty" style="align-self:center;margin:auto">No visits recorded in this period yet.</p>';
