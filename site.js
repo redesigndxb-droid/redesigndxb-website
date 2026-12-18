@@ -75,7 +75,7 @@ $('#form').addEventListener('submit',async e=>{e.preventDefault();const n=$('#f-
  const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Sending…';
  let ok=false;try{const r=await fetch('https://formsubmit.co/ajax/'+MAIL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});ok=r.ok}catch(err){}
  btn.disabled=false;btn.textContent='Send enquiry';
- if(ok){m.textContent='Thank you, '+n+'. Your enquiry has been sent — we’ll be in touch shortly.';e.target.reset()}
+ if(ok){window.rdTrack&&rdTrack('Lead',{content_name:'Contact form'});m.textContent='Thank you, '+n+'. Your enquiry has been sent — we’ll be in touch shortly.';e.target.reset()}
  else m.textContent='Sorry, your enquiry could not be sent just now. Please check your connection and try again.'});
 $('#yr').textContent=new Date().getFullYear();
 }

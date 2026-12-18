@@ -23,6 +23,7 @@ p{margin:0}
 :focus-visible{outline:2px solid var(--red2);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="/pixel.js?v=1" async></script>
 </head>
 <body>
 
@@ -362,6 +363,7 @@ $('#est').addEventListener('submit',async e=>{e.preventDefault();
  {const d=new Date();refNo='EST-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+String(Math.floor(1000+Math.random()*9000))}
  const go=$('#go');go.disabled=true;go.textContent='Preparing your estimate…';
  await send();go.disabled=false;go.textContent='Get my instant estimate';
+ window.rdTrack&&rdTrack('Lead',{content_name:'Instant estimate',content_category:$('#service').value,currency:'AED',value:result.lo});
  revealed=true;calc();$('#total').classList.remove('lock');$('#lockNote').textContent=result.quoted.length?'For the priced items, ±10%. Items marked "Site visit needed" are not included.':'Includes a ±10% range. Final quote after site visit.';
  const n=$('#name').value.trim();
  $('#dName').textContent=n.split(' ')[0];$('#dSv').hidden=!result.quoted.length;$('#dSvList').innerHTML=result.quoted.map(t=>`<li>${esc(t)}</li>`).join('');$('#dAmt').textContent=`AED ${money(result.lo)} – ${money(result.hi)}`;
