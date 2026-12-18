@@ -36,7 +36,7 @@ p{margin:0}
 .bar .call{font-size:15px;font-weight:600;color:var(--red2);text-decoration:none;white-space:nowrap}
 @media(max-width:560px){.bar .call{display:none}}
 </style>
-<div class="bar"><div class="in"><a href="/" aria-label="Re Design Interiors home"><img src="img/logo-red.svg" alt="re design interiors"></a><a class="back" href="/">&larr; Back to website</a><a class="call" href="tel:+971544442490">+971 54 444 2490</a></div></div>
+<div class="bar"><div class="in"><a href="/" aria-label="Re Design Interiors home"><img src="img/logo-red.svg" alt="re design interiors"></a><a class="back" href="/">&larr; Back to website</a><a class="call" href="tel:+971506588157">+971 50 658 8157</a></div></div>
 
 <style>
 .top{padding:clamp(40px,6vw,80px) max(5vw,18px) 28px}
@@ -382,7 +382,7 @@ async function send(){
   budget:$('#budget').value,occupied:$('#occ').value,preferred_contact:$('#pref').value,notes:$('#notes').value.trim(),
   estimate_ref:refNo,
   site_visit_items:result.quoted.length?result.quoted.join(', '):'None',
-  _autoresponse:`Thank you for using the Re Design Interiors instant estimate. Here is a copy for your records.\n\nYour approximate budget: AED ${money(result.lo)} – ${money(result.hi)} (excluding VAT)\nProperty: ${$('#ptype').value} in ${$('#emirate').value}, ${result.area} sq m, ${RATES.finish[fin][0]} finish\nItems: ${result.lines.filter(l=>l[1]!=='quote').map(l=>l[0]).join(', ')}${result.quoted.length?`\nNeeds a site visit to price (not included above): ${result.quoted.join(', ')}`:''}\n\nOur team will call you within one working day to arrange a free site visit and a detailed quotation.\n\nRe Design Interiors · +971 54 444 2490 · redesigndxb.com`,
+  _autoresponse:`Thank you for using the Re Design Interiors instant estimate. Here is a copy for your records.\n\nYour approximate budget: AED ${money(result.lo)} – ${money(result.hi)} (excluding VAT)\nProperty: ${$('#ptype').value} in ${$('#emirate').value}, ${result.area} sq m, ${RATES.finish[fin][0]} finish\nItems: ${result.lines.filter(l=>l[1]!=='quote').map(l=>l[0]).join(', ')}${result.quoted.length?`\nNeeds a site visit to price (not included above): ${result.quoted.join(', ')}`:''}\n\nOur team will call you within one working day to arrange a free site visit and a detailed quotation.\n\nRe Design Interiors · +971 50 658 8157 · redesigndxb.com`,
   floor_plan:files.length?files.map(f=>f.name).join(', '):'Not uploaded'};
  const url='https://formsubmit.co/ajax/'+MAIL;
  try{
@@ -436,7 +436,7 @@ async function makePdf(){
  T(`Estimated range (±10%):  AED ${money(result.lo)} – ${money(result.hi)}`,66,top,{b:1});top+=22;
  const notes=['Approximate estimate generated online at redesigndxb.com. This is not a tax invoice. Prices in AED, excluding VAT.',
   'Transport, items marked "Site visit" and any extras will be priced in your official quotation after a free site visit and measurement.',
-  'Questions? Call or WhatsApp +971 54 444 2490 or email estimate@redesigndxb.com.'];
+  'Questions? Call or WhatsApp +971 50 658 8157 or email estimate@redesigndxb.com.'];
  const wrap=(t,sz,max)=>{const out=[];let ln='';for(const w of safe(t).split(' ')){const tr=ln?ln+' '+w:w;if(F.widthOfTextAtSize(tr,sz)>max&&ln){out.push(ln);ln=w}else ln=tr}ln&&out.push(ln);return out};
  notes.forEach(t=>{wrap(t,7.5,312).forEach(l=>{if(top>765)newPage();T(l,66,top,{s:7.5,col:grey});top+=10});top+=3});
  const out=await doc.save();
