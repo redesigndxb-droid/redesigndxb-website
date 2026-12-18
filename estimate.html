@@ -215,7 +215,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--red2);outline:none}
     <ul class="lines" id="lines"></ul>
     <div class="tot"><small id="totLbl">Estimated range (AED)</small><div class="big lock" id="total">AED 00,000 – 00,000</div><p class="note" id="lockNote">Add your details and tap the button to reveal your price.</p></div>
     <button class="go" type="submit" form="est" id="go">Get my instant estimate</button>
-    <p class="disc">Approximate estimate for the priced items only, excluding VAT. Transport, items that need a site visit and any extras are included in your official quotation, confirmed after a free site visit and measurement.</p>
+    <p class="disc">Approximate estimate for the priced items only, excluding VAT. Transport, items that need a site visit and any extras are included in your official quotation, confirmed after a free site visit and measurement. See our <a href="/privacy" style="color:inherit">privacy policy</a>.</p>
   </div>
   <div class="trust">
     <div><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Free site visit and detailed quote</div>
@@ -368,7 +368,7 @@ $('#est').addEventListener('submit',async e=>{e.preventDefault();
  const n=$('#name').value.trim();
  $('#dName').textContent=n.split(' ')[0];$('#dSv').hidden=!result.quoted.length;$('#dSvList').innerHTML=result.quoted.map(t=>`<li>${esc(t)}</li>`).join('');$('#dAmt').textContent=`AED ${money(result.lo)} – ${money(result.hi)}`;
  const msg=`Hi Re Design, I just got an online estimate (AED ${money(result.lo)} – ${money(result.hi)}) for a ${result.area} sq m ${$('#ptype').value} in ${$('#emirate').value}. My name is ${n}.${result.quoted.length?' I also need a site visit for: '+result.quoted.join(', ')+'.':''}`;
- $('#dWa').href='https://wa.me/971544442490?text='+encodeURIComponent(msg);
+ $('#dWa').href='https://wa.me/971506588157?text='+encodeURIComponent(msg);
  $('#dPdf').hidden=true;fetch('letterhead.pdf',{method:'HEAD'}).then(r=>{$('#dPdf').hidden=!(r.ok&&/pdf/i.test(r.headers.get('content-type')||''))}).catch(()=>{});
  $('#done').classList.add('on');$('#dClose').focus();
 });
