@@ -173,7 +173,7 @@ function renderPage(slug, p) {
   const ld = [
     { '@context': 'https://schema.org', '@type': 'Service', name: plain(p.h1).replace(/\.$/, ''), serviceType: plain(p.nav), description: plain(p.desc), url, image: `${SITE}/img/${img}`,
       areaServed: ['Dubai', 'Abu Dhabi', 'Sharjah', 'Ajman', 'Ras Al Khaimah'],
-      provider: { '@type': 'HomeAndConstructionBusiness', name: 'Re Design Interiors', url: SITE + '/', telephone: '+971544442490', email: 'info@redesigndxb.com', address: { '@type': 'PostalAddress', addressLocality: 'Dubai', addressCountry: 'AE' } } },
+      provider: { '@type': 'HomeAndConstructionBusiness', name: 'Re Design Interiors', url: SITE + '/', telephone: '+971506588157', email: 'info@redesigndxb.com', address: { '@type': 'PostalAddress', addressLocality: 'Dubai', addressCountry: 'AE' } } },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' },
       { '@type': 'ListItem', position: 2, name: plain(p.nav), item: url }] },
@@ -214,7 +214,7 @@ function renderPage(slug, p) {
 <header class="nav solid" id="hdr"><div class="in">
   <a class="brand" href="/" aria-label="Re Design Interiors home"><img class="logo-r" src="/img/logo-red.svg" alt="re design interiors"><img class="logo-w" src="/img/logo-white.svg" alt="re design interiors"></a>
   <nav id="nav"><a href="/#about">About</a><a href="/#services">Services</a><a href="/estimate">Instant estimate</a><a href="/#projects">Projects</a><a href="/#faq">FAQ</a><a href="#contact">Contact</a></nav>
-  <a class="tel" href="tel:+971544442490">+971 54 444 2490</a>
+  <a class="tel" href="tel:+971506588157">+971 50 658 8157</a>
   <a class="btn solid" href="#contact">Get a quote</a>
   <button class="menu" id="menu" aria-label="Open menu" aria-expanded="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
 </div></header>
@@ -252,7 +252,7 @@ ${gal}<section class="band alt"><div class="wrap">
 <section class="band cta" id="contact"><div class="bg"><img src="/img/36.jpg" alt="" loading="lazy"></div><div class="wrap">
   <h2>Let's talk about <em>your project.</em></h2>
   <p>Call, WhatsApp or email us. The first consultation and site visit in Dubai are free.</p>
-  <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a class="btn solid" href="/#contact">Send an enquiry</a><a class="btn" href="tel:+971544442490">Call +971 54 444 2490</a><a class="btn" href="mailto:info@redesigndxb.com">info@redesigndxb.com</a></div>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a class="btn solid" href="/#contact">Send an enquiry</a><a class="btn" href="tel:+971506588157">Call +971 50 658 8157</a><a class="btn" href="mailto:info@redesigndxb.com">info@redesigndxb.com</a></div>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -266,7 +266,7 @@ ${gal}<section class="band alt"><div class="wrap">
       <div class="soc"><a href="https://www.instagram.com/re_design_dxb/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg></a><a href="https://www.facebook.com/profile.php?id=61597538002256" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg></a></div></div>
     <div><h4>Explore</h4><ul><li><a href="/">Home</a></li><li><a href="/#about">About</a></li><li><a href="/estimate">Instant estimate</a></li><li><a href="/#projects">Projects</a></li><li><a href="/#faq">FAQ</a></li></ul></div>
     <div><h4>Services</h4><ul>${footerList()}</ul></div>
-    <div><h4>Contact</h4><ul><li><a href="tel:+971544442490">+971 54 444 2490</a></li><li><a href="mailto:info@redesigndxb.com">info@redesigndxb.com</a></li><li><a href="/#contact">Dubai, UAE</a></li></ul></div>
+    <div><h4>Contact</h4><ul><li><a href="tel:+971506588157">+971 50 658 8157</a></li><li><a href="mailto:info@redesigndxb.com">info@redesigndxb.com</a></li><li><a href="/#contact">Dubai, UAE</a></li></ul></div>
   </div>
   <div class="legal"><span>© <span id="yr"></span> Re Design Interiors. All rights reserved.</span><span><a href="/privacy">Privacy policy</a> · redesigndxb.com</span></div>
 </div></footer>
