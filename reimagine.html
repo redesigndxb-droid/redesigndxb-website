@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReImagine Your Room with AI | Free Interior Design Preview | Re Design Interiors Dubai</title>
+<meta name="description" content="Take a photo of any room and see it redesigned in 30 seconds. Free AI interior design preview by Re Design Interiors, Dubai. Then we build it for real.">
+<link rel="canonical" href="https://redesigndxb.com/reimagine">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Re Design Interiors">
+<meta property="og:title" content="ReImagine your room in 30 seconds | Re Design Interiors">
+<meta property="og:description" content="Snap a photo, pick a style, see your room redesigned. Free AI interior preview from Re Design Interiors, Dubai.">
+<meta property="og:url" content="https://redesigndxb.com/reimagine">
+<meta property="og:image" content="https://redesigndxb.com/img/rim-after.jpg">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css?v=20261212a">
+<link rel="stylesheet" href="/svc.css?v=2">
+<style>
+.rim-top{background:radial-gradient(120% 90% at 85% 15%,rgba(186,52,48,.38),transparent 55%),radial-gradient(90% 80% at 10% 100%,rgba(203,188,165,.22),transparent 60%),#1c1a19;color:#fff;padding:150px max(5vw,18px) 60px}
+.rim-top .in{max-width:1100px;margin:0 auto}
+.rim-top .crumb{font-size:13px;opacity:.7}.rim-top .crumb a{color:inherit}
+.rim-top h1{font-size:clamp(40px,6vw,78px);font-weight:300;line-height:1.02;margin:14px 0 0}
+.rim-top h1 em{color:#fff;border-bottom:3px solid var(--red)}
+.rim-top p{font-size:18px;opacity:.85;max-width:58ch;margin:20px 0 0}
+.rim-top .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.rim-top .tags span{font-size:13px;border:1px solid rgba(255,255,255,.25);padding:6px 12px;border-radius:20px}
+.tool{max-width:1100px;margin:-20px auto 0;position:relative;background:var(--bg);border:1px solid var(--line);padding:clamp(20px,3vw,40px)}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:22px 0;border-bottom:1px solid var(--line)}
+.step:last-of-type{border:0}
+.step .n{width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:500 18px Saira,sans-serif}
+.step h2{font-size:24px;font-weight:400;margin:6px 0 14px}
+.pick{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.pick label{display:inline-flex;align-items:center;gap:10px;cursor:pointer}
+.pick input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.thumb{display:none;align-items:center;gap:14px;margin-top:16px}
+.thumb.on{display:flex}.thumb img{width:120px;height:90px;object-fit:cover;border:1px solid var(--line)}
+.thumb small{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:9px 16px;border-radius:22px;font:500 14px Manrope,sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.styles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.styles button{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:14px 16px;cursor:pointer;font:14px Manrope,sans-serif}
+.styles button b{display:block;font:500 17px Saira,sans-serif;margin-bottom:3px}
+.styles button span{color:var(--mute);font-size:13px;line-height:1.4;display:block}
+.styles button[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);background:light-dark(#fbf1ef,#2a1d1c)}
+.go{margin-top:8px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.go .btn{font-size:17px;padding:16px 30px}
+.go small{color:var(--mute)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.wait{display:none;padding:40px 0;text-align:center}
+.wait.on{display:block}
+.wait .bar{height:4px;background:var(--line);max-width:420px;margin:18px auto 0;overflow:hidden;border-radius:2px}
+.wait .bar i{display:block;height:100%;width:0;background:var(--red);transition:width .5s linear}
+.wait p{font:300 24px Saira,sans-serif;margin:0}
+.res{display:none}.res.on{display:block}
+.res .cmp{aspect-ratio:4/3;margin-top:6px}
+.res .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.res h2{font-size:clamp(26px,3vw,36px);font-weight:300;margin:0 0 6px}
+.res h2 em{font-style:italic;color:var(--red2)}
+.msg{display:none;background:light-dark(#fbf1ef,#2a1d1c);border-left:3px solid var(--red);padding:16px 18px;margin-top:18px}
+.msg.on{display:block}
+.fine{font-size:13px;color:var(--mute);max-width:1100px;margin:16px auto 0;padding:0 4px}
+@media(max-width:820px){.styles{grid-template-columns:repeat(2,minmax(0,1fr))}.step{grid-template-columns:1fr}.step .n{display:none}}
+</style>
+<script src="/pixel.js?v=1" async></script>
+</head>
+<body>
+
+<header class="nav solid" id="hdr"><div class="in">
+  <a class="brand" href="/" aria-label="Re Design Interiors home"><img class="logo-r" src="/img/logo-red.svg" alt="re design interiors"><img class="logo-w" src="/img/logo-white.svg" alt="re design interiors"></a>
+  <nav id="nav"><a href="/#about">About</a><a href="/#services">Services</a><a href="/estimate">Instant estimate</a><a href="/#projects">Projects</a><a href="/#faq">FAQ</a><a href="/#contact">Contact</a></nav>
+  <a class="tel" href="tel:+971506588157">+971 50 658 8157</a>
+  <a class="btn solid" href="/#contact">Get a quote</a>
+  <button class="menu" id="menu" aria-label="Open menu" aria-expanded="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+</div></header>
+
+<section class="rim-top" aria-label="Introduction"><div class="in">
+  <span class="crumb"><a href="/">Home</a> / ReImagine</span>
+  <h1>ReImagine <em>your room.</em></h1>
+  <p>Take a photo of any room, pick a style, and see what it could become in about 30 seconds. Like what you see? Our team designs and builds it for real.</p>
+  <div class="tags"><span>Free</span><span>No sign-up</span><span>Works on your phone</span><span>Your photo is not stored</span></div>
+</div></section>
+
+<section style="padding:0 max(5vw,18px) clamp(60px,8vw,110px)">
+<div class="tool" id="tool">
+  <div class="step"><span class="n">1</span><div>
+    <h2>Your room photo</h2>
+    <div class="pick">
+      <label class="btn solid"><input type="file" accept="image/*" capture="environment" id="cam">📷 Take a photo</label>
+      <label class="btn"><input type="file" accept="image/*" id="up">⬆ Upload a photo</label>
+    </div>
+    <div class="thumb" id="thumb"><img id="thumbImg" alt="Your room photo"><small>Looks good. Stand in a corner and include as much of the room as you can for the best result.</small></div>
+  </div></div>
+
+  <div class="step"><span class="n">2</span><div>
+    <h2>What room is it?</h2>
+    <div class="chips" id="rooms">
+      <button type="button" data-v="living" aria-pressed="true">Living room</button><button type="button" data-v="bedroom">Bedroom</button><button type="button" data-v="kitchen">Kitchen</button><button type="button" data-v="majlis">Majlis</button><button type="button" data-v="dining">Dining</button><button type="button" data-v="kids">Kids room</button><button type="button" data-v="bathroom">Bathroom</button><button type="button" data-v="office">Office</button><button type="button" data-v="shop">Shop</button>
+    </div>
+  </div></div>
+
+  <div class="step"><span class="n">3</span><div>
+    <h2>Choose a style</h2>
+    <div class="styles" id="styles">
+      <button type="button" data-v="modern" aria-pressed="true"><b>Modern</b><span>Warm neutrals, oak, soft cove lighting</span></button>
+      <button type="button" data-v="luxury"><b>Modern luxury</b><span>Marble, brass, velvet, statement lights</span></button>
+      <button type="button" data-v="minimal"><b>Minimal</b><span>Calm whites, light oak, hidden storage</span></button>
+      <button type="button" data-v="arabic"><b>Arabic majlis</b><span>Carved timber, mashrabiya, rich textiles</span></button>
+      <button type="button" data-v="japandi"><b>Japandi</b><span>Natural wood, stone, earthy and low</span></button>
+      <button type="button" data-v="scandi"><b>Scandinavian</b><span>Light wood, cosy fabrics, plants</span></button>
+      <button type="button" data-v="industrial"><b>Industrial</b><span>Metal, concrete, leather, warm pendants</span></button>
+      <button type="button" data-v="classic"><b>Classic</b><span>Mouldings, cream and gold, crystal</span></button>
+    </div>
+    <div class="go"><button class="btn solid" id="goBtn" disabled>ReImagine my room →</button><small id="goHint">Add a photo to start</small></div>
+    <div class="msg" id="msg"></div>
+  </div></div>
+
+  <div class="wait" id="wait"><p id="waitTxt">Studying your room…</p><div class="bar"><i id="waitBar"></i></div></div>
+
+  <div class="res" id="res">
+    <h2>Your room, <em>ReImagined.</em></h2>
+    <p style="color:var(--mute);margin:0 0 10px">Drag the slider to compare. This is an AI concept for inspiration; your real design is drawn to measure by our team.</p>
+    <div class="cmp" id="cmp" style="--x:50%"><img id="after" alt="Your room redesigned by AI"><img class="before" id="before" alt="Your original room photo"><span class="lb" style="left:16px">Your photo</span><span class="lb" style="right:16px">ReImagined</span><div class="handle"></div><input type="range" min="0" max="100" value="50" aria-label="Compare your photo and the redesign"></div>
+    <div class="acts">
+      <a class="btn solid" href="/estimate">Get a real quote</a>
+      <a class="btn" id="waBtn" href="https://wa.me/971506588157" target="_blank" rel="noopener">Send to our designer on WhatsApp</a>
+      <button class="btn" id="again" type="button">Try another style</button>
+      <a class="btn" id="dl" download="reimagined-room.jpg">Download</a>
+    </div>
+  </div>
+</div>
+<p class="fine">ReImagine uses artificial intelligence to create a design idea from your photo. Results are illustrations only: sizes, materials and details are not exact, and some photos work better than others. Your photo is sent securely to create the design and is not stored by us. See our <a href="/privacy">privacy policy</a>.</p>
+</section>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var photo=null, photoURL=null, room='living', style='modern', busy=false;
+function pick(group,cb){group.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;[].forEach.call(group.children,function(x){x.setAttribute('aria-pressed',x===b)});cb(b.dataset.v)})}
+pick($('rooms'),function(v){room=v});pick($('styles'),function(v){style=v});
+function msg(t){var m=$('msg');if(!t){m.classList.remove('on');return}m.innerHTML=t;m.classList.add('on')}
+async function load(file){
+  msg('');
+  if(!file)return;
+  try{
+    var bmp;
+    try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){bmp=await new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i)};i.onerror=no;i.src=URL.createObjectURL(file)})}
+    var W=bmp.width,H=bmp.height,s=Math.min(1,512/Math.max(W,H)),w=Math.round(W*s),h=Math.round(H*s);
+    var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bmp,0,0,w,h);
+    photo=await new Promise(function(ok){c.toBlob(ok,'image/jpeg',.9)});
+    photo.aspect=W/H;
+    // a sharper copy for the "before" side of the slider
+    var s2=Math.min(1,1280/Math.max(W,H)),c2=document.createElement('canvas');c2.width=Math.round(W*s2);c2.height=Math.round(H*s2);c2.getContext('2d').drawImage(bmp,0,0,c2.width,c2.height);
+    if(photoURL)URL.revokeObjectURL(photoURL);
+    photoURL=URL.createObjectURL(await new Promise(function(ok){c2.toBlob(ok,'image/jpeg',.88)}));
+    $('thumbImg').src=photoURL;$('thumb').classList.add('on');
+    $('goBtn').disabled=false;$('goHint').textContent='Takes about 30 seconds';
+  }catch(e){photo=null;msg('We could not read that photo. Please try a JPG or PNG photo, or take a new one with your camera.')}
+}
+$('cam').addEventListener('change',function(e){load(e.target.files[0])});
+$('up').addEventListener('change',function(e){load(e.target.files[0])});
+var tips=['Studying your room…','Measuring walls and windows…','Choosing materials…','Placing furniture…','Setting the lighting…','Adding the finishing touches…'];
+async function go(){
+  if(!photo||busy)return;busy=true;msg('');
+  $('res').classList.remove('on');$('wait').classList.add('on');$('goBtn').disabled=true;
+  $('wait').scrollIntoView({behavior:'smooth',block:'center'});
+  var t0=Date.now(),ti=0,bar=$('waitBar');bar.style.width='0';
+  var timer=setInterval(function(){var p=Math.min(92,(Date.now()-t0)/300);bar.style.width=p+'%';if(p>ti*16+12&&ti<tips.length-1){ti++;$('waitTxt').textContent=tips[ti]}},500);
+  var a=photo.aspect||4/3,w,h;if(a>=1){w=1024;h=Math.round(1024/a)}else{h=1024;w=Math.round(1024*a)}
+  var fd=new FormData();fd.append('image',photo,'room.jpg');fd.append('style',style);fd.append('room',room);fd.append('w',w);fd.append('h',h);
+  try{
+    var r=await fetch('/api/reimagine',{method:'POST',body:fd});
+    if(r.status===429){var j=await r.json().catch(function(){return{}});
+      msg(j.scope==='visitor'?'You have used today\u2019s free designs. Come back tomorrow, or send your photo to our designer on WhatsApp and we\u2019ll share ideas for free. <a href="https://wa.me/971506588157?text='+encodeURIComponent('Hi Re Design, I tried ReImagine and would like design ideas for my room. I\u2019ll send a photo.')+'" target="_blank" rel="noopener">Open WhatsApp</a>':'Today\u2019s free AI designs are all used up. Send your photo to our designer on WhatsApp and we\u2019ll share ideas for free. <a href="https://wa.me/971506588157?text='+encodeURIComponent('Hi Re Design, I tried ReImagine and would like design ideas for my room. I\u2019ll send a photo.')+'" target="_blank" rel="noopener">Open WhatsApp</a>');
+      throw 0}
+    if(!r.ok){var j2=await r.json().catch(function(){return{}});msg(j2.message||'Something went wrong. Please try again in a minute.');throw 0}
+    var blob=await r.blob(),url=URL.createObjectURL(blob);
+    $('after').src=url;$('before').src=photoURL;$('dl').href=url;
+    $('cmp').style.aspectRatio=String(a);
+    var sName=document.querySelector('#styles [aria-pressed=true] b').textContent, rName=document.querySelector('#rooms [aria-pressed=true]').textContent;
+    $('waBtn').href='https://wa.me/971506588157?text='+encodeURIComponent('Hi Re Design, I tried ReImagine on your website and loved the '+sName+' look for my '+rName.toLowerCase()+'. Can we talk about designing it for real? I\u2019ll send my photo here.');
+    bar.style.width='100%';
+    $('res').classList.add('on');setTimeout(function(){$('res').scrollIntoView({behavior:'smooth',block:'start'})},50);
+    try{window.fbq&&fbq('trackCustom','ReImagine',{style:style,room:room})}catch(e){}
+  }catch(e){if(e!==0)msg('We could not reach the design service. Please check your connection and try again.')}
+  clearInterval(timer);$('wait').classList.remove('on');$('goBtn').disabled=false;busy=false;
+}
+$('goBtn').addEventListener('click',go);
+$('again').addEventListener('click',function(){$('styles').scrollIntoView({behavior:'smooth',block:'center'})});
+var cmp=$('cmp');cmp.querySelector('input').addEventListener('input',function(e){cmp.style.setProperty('--x',e.target.value+'%')});
+if(/[?&]cam=1/.test(location.search))setTimeout(function(){try{$('cam').click()}catch(e){}},300);
+})();
+</script>
+
+<footer><div class="wrap">
+  <div class="fgrid">
+    <div><img src="/img/logo-white.svg" alt="re design interiors"><p>15+ years of turnkey interiors, joinery, events and exhibitions across the UAE. We define creativity.</p>
+      <div class="soc"><a href="https://www.instagram.com/re_design_dxb/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg></a><a href="https://www.facebook.com/profile.php?id=61597538002256" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg></a></div></div>
+    <div><h4>Explore</h4><ul><li><a href="/">Home</a></li><li><a href="/#about">About</a></li><li><a href="/estimate">Instant estimate</a></li><li><a href="/#projects">Projects</a></li><li><a href="/#faq">FAQ</a></li></ul></div>
+    <div><h4>Services</h4><ul><li><a href="/interior-design-dubai">Interior design</a></li><li><a href="/exhibition-stand-design-dubai">Exhibition stands</a></li><li><a href="/fit-out-company-dubai">Fit-out</a></li><li><a href="/joinery-dubai">Joinery</a></li><li><a href="/event-design-dubai">Events</a></li><li><a href="/party-decoration-dubai">Party decor</a></li><li><a href="/theme-birthday-decoration-dubai">Birthday decor</a></li><li><a href="/bespoke-furniture-dubai">Bespoke furniture</a></li></ul></div>
+    <div><h4>Contact</h4><ul><li><a href="tel:+971506588157">+971 50 658 8157</a></li><li><a href="mailto:info@redesigndxb.com">info@redesigndxb.com</a></li><li><a href="/#contact">Dubai, UAE</a></li></ul></div>
+  </div>
+  <div class="legal"><span>© <span id="yr"></span> Re Design Interiors. All rights reserved.</span><span><a href="/privacy">Privacy policy</a> · redesigndxb.com</span></div>
+</div></footer>
+
+<a class="wa" href="https://wa.me/971506588157?text=Hi%20Re%20Design%2C%20I%27d%20like%20to%20discuss%20a%20project." aria-label="Chat on WhatsApp +971 50 658 8157"><span class="wa-t">Chat on WhatsApp</span><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.6 2.1 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg></a>
+<script>
+document.getElementById('yr').textContent=new Date().getFullYear();
+(function(){var n=document.getElementById('nav'),m=document.getElementById('menu');m.onclick=function(){var o=n.classList.toggle('open');m.setAttribute('aria-expanded',o)};n.addEventListener('click',function(ev){if(ev.target.tagName==='A'){n.classList.remove('open');m.setAttribute('aria-expanded',false)}})})();
+</script>
+</body>
+</html>

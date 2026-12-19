@@ -1,0 +1,89 @@
+// ReImagine: turns a visitor's room photo into an AI interior design concept.
+// Uses Cloudflare Workers AI (binding "AI", model FLUX.2 klein 9B). Free allowance: 10,000 neurons a day on the account,
+// about 6-7 redesigns. A daily cap (STATS KV) keeps it inside the free allowance; when it is reached the page offers WhatsApp.
+// POST multipart: image (JPEG, max 512px each side), style, room, w, h  ->  image/jpeg
+
+const MODEL = '@cf/black-forest-labs/flux-2-klein-9b';
+const DAILY_LIMIT = 6;      // whole site, per Dubai day
+const PER_VISITOR = 2;      // per IP address, per Dubai day
+
+const STYLES = {
+  modern: 'modern contemporary style, warm neutral palette, clean lines, oak wood, soft linen fabrics, concealed LED cove lighting',
+  luxury: 'modern luxury style, marble surfaces, brushed brass details, velvet upholstery, statement chandelier, elegant wall panelling',
+  minimal: 'calm minimalist style, white and beige tones, light oak, hidden storage, very few carefully chosen pieces',
+  arabic: 'elegant modern Arabic majlis style, low sofas, rich textiles, carved timber and mashrabiya screens, warm brass lanterns',
+  scandi: 'Scandinavian style, light wood, white walls, cosy textiles, plants, soft daylight',
+  industrial: 'refined industrial style, dark metal, concrete textures, leather, warm Edison pendant lights',
+  japandi: 'Japandi style, natural wood, stone, paper lantern lighting, muted earthy tones, low furniture',
+  classic: 'timeless classic style, wall mouldings, cream and gold tones, tufted furniture, crystal lighting'
+};
+const ROOMS = {
+  living: 'living room', bedroom: 'bedroom', kitchen: 'kitchen', majlis: 'majlis', dining: 'dining room',
+  office: 'office', bathroom: 'bathroom', shop: 'retail shop', kids: "children's bedroom"
+};
+
+const day = () => new Date(Date.now() + 4 * 36e5).toISOString().slice(0, 10);
+const json = (d, s) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+const snap = (v, def) => { v = parseInt(v) || def; v = Math.max(256, Math.min(1024, v)); return Math.round(v / 16) * 16; };
+
+async function toBytes(out) {
+  if (!out) throw new Error('empty');
+  if (out instanceof ReadableStream) return new Uint8Array(await new Response(out).arrayBuffer());
+  if (out instanceof ArrayBuffer) return new Uint8Array(out);
+  if (out instanceof Uint8Array) return out;
+  const b64 = out.image || (out.result && out.result.image);
+  if (typeof b64 === 'string') {
+    const s = b64.replace(/^data:image\/\w+;base64,/, '');
+    return Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  }
+  throw new Error('unexpected model output');
+}
+
+export async function onRequestPost({ request, env }) {
+  if (!env.AI) return json({ error: 'setup', message: 'The AI service is not switched on yet.' }, 503);
+  let form;
+  try { form = await request.formData(); } catch (e) { return json({ error: 'bad', message: 'Please upload a photo.' }, 400); }
+  const img = form.get('image');
+  if (!img || typeof img === 'string' || !img.size) return json({ error: 'bad', message: 'Please upload a photo.' }, 400);
+  if (img.size > 1.5e6) return json({ error: 'bad', message: 'That photo is too large. Please try another.' }, 400);
+
+  // daily limits (skipped where no STATS storage is bound, e.g. preview builds)
+  const d = day();
+  const ip = request.headers.get('cf-connecting-ip') || 'x';
+  const kAll = 'ai:' + d, kIp = 'aiip:' + d + ':' + ip;
+  if (env.STATS) {
+    const [all, mine] = await Promise.all([env.STATS.get(kAll), env.STATS.get(kIp)]);
+    if ((parseInt(all) || 0) >= DAILY_LIMIT) return json({ error: 'limit', scope: 'site' }, 429);
+    if ((parseInt(mine) || 0) >= PER_VISITOR) return json({ error: 'limit', scope: 'visitor' }, 429);
+  }
+
+  const style = STYLES[form.get('style')] || STYLES.modern;
+  const room = ROOMS[form.get('room')] || 'room';
+  const prompt = `Redesign this exact ${room} as a professionally designed interior in ${style}. ` +
+    `Keep the same room shape, walls, windows, doors, ceiling height, floor area and the same camera angle and perspective. ` +
+    `Replace the finishes, flooring, wall treatments, furniture, lighting, curtains and decor so it looks finished, styled and ready to live in. ` +
+    `Photorealistic professional interior photography, natural daylight, balanced exposure, high detail, no people, no text.`;
+
+  const fd = new FormData();
+  fd.append('prompt', prompt);
+  fd.append('input_image_0', img);
+  fd.append('width', String(snap(form.get('w'), 1024)));
+  fd.append('height', String(snap(form.get('h'), 768)));
+  const body = new Response(fd);
+
+  let bytes;
+  try {
+    const out = await env.AI.run(MODEL, { multipart: { body: body.body, contentType: body.headers.get('content-type') } });
+    bytes = await toBytes(out);
+  } catch (e) {
+    const msg = String(e && e.message || e);
+    if (/neuron|quota|limit|429|capacity/i.test(msg)) return json({ error: 'limit', scope: 'site' }, 429);
+    return json({ error: 'ai', message: 'The design could not be created this time. Please try again in a minute.' }, 502);
+  }
+
+  if (env.STATS) {
+    const bump = async (k, ttl) => env.STATS.put(k, String((parseInt(await env.STATS.get(k)) || 0) + 1), { expirationTtl: ttl });
+    await Promise.all([bump(kAll, 60 * 60 * 24 * 3), bump(kIp, 60 * 60 * 24 * 2), bump('ev:ai:' + d, 60 * 60 * 24 * 400)]);
+  }
+  return new Response(bytes, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'no-store' } });
+}
