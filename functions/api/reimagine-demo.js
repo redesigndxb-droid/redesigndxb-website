@@ -29,3 +29,13 @@ export async function onRequestGet({ request, env }) {
     return new Response(JSON.stringify({ error: String(e && e.message || e) }), { status: 500, headers: { ...cors, 'content-type': 'application/json' } });
   }
 }
+// POST ?k=KEY with multipart "before" and "after" JPEG files: saves the homepage sample images (served by /api/rim-img).
+export async function onRequestPost({ request, env }) {
+  if (new URL(request.url).searchParams.get('k') !== KEY || !env.STATS) return new Response('no', { status: 404 });
+  const f = await request.formData();
+  for (const n of ['before', 'after']) {
+    const file = f.get(n);
+    if (file && typeof file !== 'string') await env.STATS.put('rim:' + n, await file.arrayBuffer());
+  }
+  return new Response('saved', { headers: cors });
+}
