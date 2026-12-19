@@ -39,3 +39,11 @@ export async function onRequestPost({ request, env }) {
   }
   return new Response('saved', { headers: cors });
 }
+// DELETE ?k=KEY: resets today's re imagine count for the caller (demo testing only).
+export async function onRequestDelete({ request, env }) {
+  if (new URL(request.url).searchParams.get('k') !== KEY || !env.STATS) return new Response('no', { status: 404 });
+  const ip = request.headers.get('cf-connecting-ip') || 'x';
+  const d = new Date(Date.now() + 4 * 36e5).toISOString().slice(0, 10);
+  await env.STATS.delete('aiip:' + d + ':' + ip);
+  return new Response('reset', { headers: cors });
+}
