@@ -5,7 +5,7 @@
 
 const MODEL = '@cf/black-forest-labs/flux-2-klein-9b';
 const DAILY_LIMIT = 6;      // whole site, per Dubai day
-const PER_VISITOR = 2;      // per IP address, per Dubai day
+const PER_VISITOR = 2;      // per IP address, per Dubai day: 1 free, the 2nd only after name + phone are given
 
 const STYLES = {
   modern: 'modern contemporary style, warm neutral palette, clean lines, oak wood, soft linen fabrics, concealed LED cove lighting',
@@ -55,6 +55,8 @@ export async function onRequestPost({ request, env }) {
     const [all, mine] = await Promise.all([env.STATS.get(kAll), env.STATS.get(kIp)]);
     if ((parseInt(all) || 0) >= DAILY_LIMIT) return json({ error: 'limit', scope: 'site' }, 429);
     if ((parseInt(mine) || 0) >= PER_VISITOR) return json({ error: 'limit', scope: 'visitor' }, 429);
+    const hasLead = String(form.get('name') || '').trim().length > 1 && String(form.get('phone') || '').replace(/\D/g, '').length >= 7;
+    if ((parseInt(mine) || 0) >= 1 && !hasLead) return json({ error: 'lead' }, 403);
   }
 
   const style = STYLES[form.get('style')] || STYLES.modern;
