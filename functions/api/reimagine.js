@@ -1,11 +1,13 @@
 // ReImagine: turns a visitor's room photo into an AI interior design concept.
 // Uses Cloudflare Workers AI (binding "AI", model FLUX.2 klein 9B). Free allowance: 10,000 neurons a day on the account,
-// about 6-7 redesigns. A daily cap (STATS KV) keeps it inside the free allowance; when it is reached the page offers WhatsApp.
+// about 6-7 redesigns; beyond that Cloudflare's paid plan bills per use. Daily and monthly caps (STATS KV) keep the bill predictable.
+// Each visitor gets 2 free designs a day and a 3rd after verifying their mobile number (/api/otp).
 // POST multipart: image (JPEG, max 512px each side), style, room, w, h  ->  image/jpeg
 
 const MODEL = '@cf/black-forest-labs/flux-2-klein-9b';
-const DAILY_LIMIT = 6;      // whole site, per Dubai day
-const PER_VISITOR = 2;      // per IP address, per Dubai day: 1 free, the 2nd only after name + phone are given
+const DAILY_LIMIT = 300;      // whole site, per Dubai day (about USD 4.70 at most)
+const MONTHLY_LIMIT = 3000;   // whole site, per month (about USD 47 at most)
+const PER_VISITOR = 3;        // per IP address, per Dubai day: 2 free + 1 after mobile verification
 
 const STYLES = {
   modern: 'modern contemporary style, warm neutral palette, clean lines, oak wood, soft linen fabrics, concealed LED cove lighting',
@@ -50,13 +52,15 @@ export async function onRequestPost({ request, env }) {
   // daily limits (skipped where no STATS storage is bound, e.g. preview builds)
   const d = day();
   const ip = request.headers.get('cf-connecting-ip') || 'x';
-  const kAll = 'ai:' + d, kIp = 'aiip:' + d + ':' + ip;
+  const kAll = 'ai:' + d, kIp = 'aiip:' + d + ':' + ip, kMon = 'aim:' + d.slice(0, 7);
   if (env.STATS) {
-    const [all, mine] = await Promise.all([env.STATS.get(kAll), env.STATS.get(kIp)]);
-    if ((parseInt(all) || 0) >= DAILY_LIMIT) return json({ error: 'limit', scope: 'site' }, 429);
-    if ((parseInt(mine) || 0) >= PER_VISITOR) return json({ error: 'limit', scope: 'visitor' }, 429);
-    const hasLead = String(form.get('name') || '').trim().length > 1 && String(form.get('phone') || '').replace(/\D/g, '').length >= 7;
-    if ((parseInt(mine) || 0) >= 1 && !hasLead) return json({ error: 'lead' }, 403);
+    const [all, mine, mon] = (await Promise.all([env.STATS.get(kAll), env.STATS.get(kIp), env.STATS.get(kMon)])).map(v => parseInt(v) || 0);
+    if (all >= DAILY_LIMIT || mon >= MONTHLY_LIMIT) return json({ error: 'limit', scope: 'site' }, 429);
+    if (mine >= PER_VISITOR) return json({ error: 'limit', scope: 'visitor' }, 429);
+    if (mine >= 2) {
+      const tok = String(form.get('ticket') || '');
+      if (!tok || !(await env.STATS.get('otpok:' + tok))) return json({ error: 'verify' }, 403);
+    }
   }
 
   const style = STYLES[form.get('style')] || STYLES.modern;
@@ -85,7 +89,7 @@ export async function onRequestPost({ request, env }) {
 
   if (env.STATS) {
     const bump = async (k, ttl) => env.STATS.put(k, String((parseInt(await env.STATS.get(k)) || 0) + 1), { expirationTtl: ttl });
-    await Promise.all([bump(kAll, 60 * 60 * 24 * 3), bump(kIp, 60 * 60 * 24 * 2), bump('ev:ai:' + d, 60 * 60 * 24 * 400)]);
+    await Promise.all([bump(kAll, 60 * 60 * 24 * 3), bump(kIp, 60 * 60 * 24 * 2), bump(kMon, 60 * 60 * 24 * 40), bump('ev:ai:' + d, 60 * 60 * 24 * 400)]);
   }
   return new Response(bytes, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'no-store' } });
 }
