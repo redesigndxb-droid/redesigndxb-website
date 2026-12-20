@@ -83,7 +83,7 @@ export async function onRequestPost({ request, env }) {
     bytes = await toBytes(out);
   } catch (e) {
     const msg = String(e && e.message || e);
-    if (/neuron|quota|limit|429|capacity/i.test(msg)) return json({ error: 'limit', scope: 'site' }, 429);
+    if (/neuron|quota|limit|429|capacity/i.test(msg)) return json({ error: 'limit', scope: 'site', detail: msg.slice(0, 200) }, 429);
     return json({ error: 'ai', message: 'The design could not be created this time. Please try again in a minute.' }, 502);
   }
 
