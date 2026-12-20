@@ -7,7 +7,8 @@
 const MODEL = '@cf/black-forest-labs/flux-2-klein-9b';
 const DAILY_LIMIT = 300;      // whole site, per Dubai day (about USD 4.70 at most)
 const MONTHLY_LIMIT = 3000;   // whole site, per month (about USD 47 at most)
-const PER_VISITOR = 2;        // per visitor (IP address and device), for 24 hours from their 1st design: 1 free + 1 after giving details
+const PER_VISITOR = 2;        // per device (phone / browser), for 24 hours from its 1st design: 1 free + 1 after giving details
+const PER_NETWORK = 20;       // safety cap per internet connection (e.g. one office Wi-Fi) per 24 hours, so many colleagues can each try
 const WINDOW = 24 * 60 * 60 * 1000;
 
 const STYLES = {
@@ -56,17 +57,19 @@ export async function onRequestPost({ request, env }) {
   const dev = String(form.get('dev') || '').replace(/[^a-z0-9]/gi, '').slice(0, 40);
   const own = form.get('own') === '1';
   const kAll = 'ai:' + d, kMon = 'aim:' + d.slice(0, 7);
-  const wKeys = ['rimw:ip:' + ip].concat(dev ? ['rimw:dev:' + dev] : []);
+  const wKey = dev ? 'rimw:dev:' + dev : 'rimw:ip:' + ip;   // the visitor's own 2 designs
+  const nKey = 'rimw:net:' + ip;                              // everyone on the same connection together
   const now = Date.now();
-  let mine = 0, until = 0;
+  let mine = 0, until = 0, net = null;
   if (env.STATS) {
     const [all, mon] = (await Promise.all([env.STATS.get(kAll), env.STATS.get(kMon)])).map(v => parseInt(v) || 0);
     if (all >= DAILY_LIMIT || mon >= MONTHLY_LIMIT) return json({ error: 'limit', scope: 'site' }, 429);
-    for (const raw of await Promise.all(wKeys.map(k => env.STATS.get(k)))) {
-      let w = null; try { w = JSON.parse(raw); } catch (e) {}
-      if (w && w.until > now && w.n > mine) { mine = w.n; until = w.until; }
-    }
+    const rd = raw => { let w = null; try { w = JSON.parse(raw); } catch (e) {} return w && w.until > now ? w : null; };
+    const [w0, n0] = (await Promise.all([env.STATS.get(wKey), env.STATS.get(nKey)])).map(rd);
+    if (w0) { mine = w0.n; until = w0.until; }
+    net = n0;
     if (mine >= PER_VISITOR) return json({ error: 'limit', scope: 'visitor', until }, 429);
+    if (net && net.n >= PER_NETWORK) return json({ error: 'limit', scope: 'visitor', until: net.until }, 429);
     if (mine >= 1) {
       const tok = String(form.get('ticket') || '');
       if (!tok || !(await env.STATS.get('otpok:' + tok))) return json({ error: 'verify' }, 403);
@@ -103,7 +106,9 @@ export async function onRequestPost({ request, env }) {
     const w = { n: mine + 1, until: mine ? until : now + WINDOW };
     const exp = Math.floor(w.until / 1000) + 60;
     const jobs = [bump(kAll, 60 * 60 * 24 * 3), bump(kMon, 60 * 60 * 24 * 40), bump('ev:ai:' + d, 60 * 60 * 24 * 400)];
-    for (const k of wKeys) jobs.push(env.STATS.put(k, JSON.stringify(w), { expiration: exp }));
+    jobs.push(env.STATS.put(wKey, JSON.stringify(w), { expiration: exp }));
+    const nw = net ? { n: net.n + 1, until: net.until } : { n: 1, until: now + WINDOW };
+    jobs.push(env.STATS.put(nKey, JSON.stringify(nw), { expiration: Math.floor(nw.until / 1000) + 60 }));
     if (!own) jobs.push(bump('ev:' + (mine ? 'rim2' : 'rim1') + ':' + d, 60 * 60 * 24 * 400));
     await Promise.all(jobs);
     return new Response(bytes, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'no-store', 'x-rim-until': String(w.until), 'access-control-expose-headers': 'x-rim-until' } });

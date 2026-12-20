@@ -45,6 +45,7 @@ export async function onRequestDelete({ request, env }) {
   const ip = request.headers.get('cf-connecting-ip') || 'x';
   const dev = (new URL(request.url).searchParams.get('dev') || '').replace(/[^a-z0-9]/gi, '').slice(0, 40);
   await env.STATS.delete('rimw:ip:' + ip);
+  await env.STATS.delete('rimw:net:' + ip);
   if (dev) await env.STATS.delete('rimw:dev:' + dev);
   return new Response('reset', { headers: cors });
 }
