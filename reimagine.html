@@ -61,6 +61,14 @@
 .res h2 em{font-style:italic;color:var(--red2)}
 .msg{display:none;background:light-dark(#fbf1ef,#2a1d1c);border-left:3px solid var(--red);padding:16px 18px;margin-top:18px}
 .msg.on{display:block}
+.ack{display:none;position:fixed;inset:0;z-index:200;background:rgba(20,18,17,.55);align-items:center;justify-content:center;padding:20px}
+.ack.on{display:flex;animation:ackIn .2s ease}
+.ackBox{background:light-dark(#fff,#1f1d1c);max-width:420px;width:100%;padding:34px 28px 28px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.ackTick{width:62px;height:62px;border-radius:50%;background:#c1272d;margin:0 auto 16px;display:flex;align-items:center;justify-content:center}
+.ackTick svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ackBox h3{font:400 28px Saira,sans-serif;margin:0 0 8px}.ackBox p{color:var(--mute);margin:0 0 22px;font-size:16px;line-height:1.55}
+.ackBox .btn{min-width:140px;justify-content:center}
+@keyframes ackIn{from{opacity:0}to{opacity:1}}
 .rform{display:none;border:1px solid var(--line);background:light-dark(#fff,#1f1d1c);padding:clamp(18px,3vw,30px);margin-top:22px;max-width:none}
 .rform.on{display:block}
 .rform h3{font:400 26px Saira,sans-serif;margin:0 0 6px}.rform>p{color:var(--mute);margin:0 0 16px;font-size:16px;max-width:70ch}
@@ -180,6 +188,14 @@
       <a class="btn" id="humMail" href="mailto:info@redesigndxb.com">Email us</a>
       <button class="btn" type="button" id="humCb">Request a call back</button>
     </div>
+  </div>
+</div>
+<div class="ack" id="ack" role="dialog" aria-modal="true" aria-labelledby="ackT">
+  <div class="ackBox">
+    <div class="ackTick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h3 id="ackT">Thank you!</h3>
+    <p id="ackP">We've received your call back request.</p>
+    <button class="btn solid" type="button" id="ackOk">Done</button>
   </div>
 </div>
 <p class="fine">re imagine uses artificial intelligence to create a design idea from your photo. Results are illustrations only: sizes, materials and details are not exact, and some photos work better than others. Your photo is sent securely to create the design and is not stored by us. See our <a href="/privacy">privacy policy</a>.</p>
@@ -316,16 +332,19 @@ function openCb(){
   if(L){quickCb(L);return}
   show('cb',1);show('ver',0);scrollTo('cb');$('cName').focus()
 }
-function quickCb(L){
-  // details already known: open WhatsApp to us with the request written, and email the design straight away
-  var first=L.n.split(' ')[0];
-  var t='Hi Re Design, I\u2019m '+L.n+'. I tried re imagine on your website and I like the '+sName()+' '+rName().toLowerCase()+' design. Please call me back on '+L.p+'.';
-  window.open(waLink(t),'_blank');
-  mail({_subject:'re imagine: call back request from '+L.n,_template:'table',_captcha:'false',source:'re imagine (AI room design on redesigndxb.com)',request:'Liked the AI design, wants a call back (tapped the button, details already given)',name:L.n,mobile:L.p,email:L.e,room:rName(),style:sName(),designs_used_today:String(used())},true);
-  show('cb',1);show('ver',0);$('cbForm').style.display='none';
-  $('cOk').innerHTML='<b>Thank you, '+first+'!</b> Your call back request is sent with your design. We\u2019ve also opened WhatsApp with your message to us, just tap Send. Our designer will call you on '+L.p+' shortly.';
-  scrollTo('cb');
-  try{window.fbq&&fbq('track','Lead',{content_name:'re imagine call back'})}catch(er){}
+function ack(name,phone){
+  $('ackT').textContent='Thank you, '+name.split(' ')[0]+'!';
+  $('ackP').innerHTML='We\u2019ve received your call back request and your re imagined design.<br>Our design team will call you on <b>'+phone+'</b> shortly.';
+  $('ack').classList.add('on');$('ackOk').focus();
+}
+$('ackOk').addEventListener('click',function(){$('ack').classList.remove('on')});
+$('ack').addEventListener('click',function(e){if(e.target===this)this.classList.remove('on')});
+async function quickCb(L){
+  // details already known: send the enquiry to our inbox straight away and thank them
+  show('cb',0);
+  var ok=await mail({_subject:'re imagine: call back request from '+L.n,_template:'table',_captcha:'false',source:'re imagine (AI room design on redesigndxb.com)',request:'Liked the AI design, wants a call back (tapped the button, details already given)',name:L.n,mobile:L.p,email:L.e,room:rName(),style:sName(),designs_used_today:String(used())},true);
+  if(ok){ack(L.n,L.p);try{window.fbq&&fbq('track','Lead',{content_name:'re imagine call back'})}catch(er){}}
+  else msg('Sorry, your request did not send. Please try again in a moment or call us on +971 50 658 8157.');
 }
 async function getTicket(p){
   try{var r=await fetch('/api/otp',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'lead',phone:p})});
@@ -339,7 +358,7 @@ $('cbForm').addEventListener('submit',async function(e){e.preventDefault();
   $('cBtn').disabled=true;$('cBtn').textContent='Sending…';
   var ok=await mail({_subject:'re imagine: call back request from '+n,_template:'table',_captcha:'false',source:'re imagine (AI room design on redesigndxb.com)',request:'Liked the AI design, wants a call back',name:n,mobile:p,email:em,room:rName(),style:sName(),designs_used_today:String(used())},true);
   $('cBtn').disabled=false;$('cBtn').textContent='Request my call back →';
-  if(ok){LS('rim_lead',JSON.stringify({n:n,p:p,e:em}));if(used()<2&&!ticket())getTicket(p);$('cbForm').style.display='none';$('cOk').innerHTML='<b>Thank you, '+n.split(' ')[0]+'!</b> Our designer will call you shortly. Can\u2019t wait? <a href="'+waLink('Hi Re Design, I just requested a call back from re imagine. My name is '+n+'.')+'" target="_blank" rel="noopener">Message us on WhatsApp</a>.';
+  if(ok){LS('rim_lead',JSON.stringify({n:n,p:p,e:em}));if(used()<2&&!ticket())getTicket(p);show('cb',0);ack(n,p);
     try{window.fbq&&fbq('track','Lead',{content_name:'re imagine call back'})}catch(er){}}
   else $('cMsg').textContent='Sorry, that did not send. Please try again or WhatsApp us on +971 50 658 8157.';
 });
