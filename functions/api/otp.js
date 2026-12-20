@@ -1,4 +1,5 @@
-// Mobile verification for the 3rd re imagine design.
+// re imagine 2nd design: unlock tickets.
+// POST {action:'lead', phone} -> {ticket} straight away once the visitor has given their details (no code).
 // POST {action:'send', phone}  -> sends a 6-digit code by SMS (demo builds on *.pages.dev show the code on screen instead)
 // POST {action:'verify', phone, code} -> {ticket}; re imagine accepts the ticket for one more design today.
 // Real SMS: set TWILIO_SID, TWILIO_TOKEN and TWILIO_FROM (or swap in another SMS/WhatsApp provider in sendSms below).
@@ -30,6 +31,16 @@ export async function onRequestPost({ request, env }) {
   if (!phone) return json({ ok: false, message: 'Please enter a valid mobile number, e.g. 050 123 4567.' }, 400);
   const d = day(), ip = request.headers.get('cf-connecting-ip') || 'x';
   const demo = new URL(request.url).hostname.endsWith('.pages.dev');
+
+  if (b.action === 'lead') {
+    const kI = 'leadi:' + d + ':' + ip;
+    const nI = parseInt(await env.STATS.get(kI)) || 0;
+    if (nI >= 4) return json({ ok: false, message: 'Too many requests today. Please WhatsApp us on +971 50 658 8157.' }, 429);
+    await env.STATS.put(kI, String(nI + 1), { expirationTtl: 172800 });
+    const ticket = crypto.randomUUID();
+    await env.STATS.put('otpok:' + ticket, phone, { expirationTtl: 86400 });
+    return json({ ok: true, ticket });
+  }
 
   if (b.action === 'send') {
     const kP = 'otpn:' + d + ':' + phone, kI = 'otpi:' + d + ':' + ip;
