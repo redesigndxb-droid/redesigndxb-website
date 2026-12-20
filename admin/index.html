@@ -98,6 +98,17 @@ main{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 60px}
     </div>
   </div>
 
+  <div class="card" style="margin-bottom:12px"><h2>re imagine (AI room design)</h2>
+    <p class="hint" style="margin:-8px 0 14px">Each phone or computer gets a 1st design free and a 2nd after giving their details, then waits 24 hours (colleagues on the same Wi-Fi each get their own). Your own visits are not counted.</p>
+    <div class="kpis" style="grid-template-columns:repeat(5,minmax(0,1fr));margin:0">
+      <div class="kpi"><small>1st try</small><b id="r1">–</b><span>Visitors who made a free design</span></div>
+      <div class="kpi"><small>2nd try</small><b id="r2">–</b><span>Gave details for a 2nd design</span></div>
+      <div class="kpi"><small>Call backs</small><b id="rCb">–</b><span>Asked us to call them</span></div>
+      <div class="kpi"><small>WhatsApp</small><b id="rWa">–</b><span>Tapped WhatsApp after designs</span></div>
+      <div class="kpi"><small>Call / email</small><b id="rCt">–</b><span>Tapped call or email after designs</span></div>
+    </div>
+  </div>
+
   <div class="card"><h2>Page views per day</h2><div class="chart" id="chart"></div><div class="axis" id="axis"></div></div>
 
   <div class="grid2">
@@ -146,7 +157,8 @@ async function load(days){
  $('kVis').textContent=fmt(d.visits);$('kRet').textContent=d.returning==null?'Setup':fmt(d.returning);$('kPv').textContent=fmt(d.views);
  $('kEst').textContent=fmt(d.pages.filter(p=>/^\/estimate/.test(p.name)).reduce((a,p)=>a+p.views,0));
  {const E=d.events,set=(k,id,lbl)=>{const e=E&&E[k];$(id).textContent=e?fmt(e.total):'–';$(id+'Ad').textContent=e?(e.total?fmt(e.fromAds)+' from ads · ':'')+lbl:lbl};
-  set('est','eEst','Instant estimate submitted');set('wa','eWa','Tapped a WhatsApp button');set('call','eCall','Tapped a phone number');set('form','eForm','Enquiry form sent');}
+  set('est','eEst','Instant estimate submitted');set('wa','eWa','Tapped a WhatsApp button');set('call','eCall','Tapped a phone number');set('form','eForm','Enquiry form sent');
+  [['rim1','r1'],['rim2','r2'],['rimcb','rCb'],['rimwa','rWa'],['rimct','rCt']].forEach(function(x){const e=E&&E[x[0]];$(x[1]).textContent=e?fmt(e.total):'–'});}
  $('kPpv').textContent=d.visits?(d.views/d.visits).toFixed(1):'–';
  const max=Math.max(1,...d.byDay.map(x=>x.views));
  $('chart').innerHTML=d.byDay.length?d.byDay.map(x=>`<div class="c"><em>${x.name}: ${fmt(x.views)} views · ${fmt(x.visits)} visits</em><i style="height:${(x.views/max*100).toFixed(1)}%"></i></div>`).join(''):'<p class="empty" style="align-self:center;margin:auto">No visits recorded in this period yet.</p>';

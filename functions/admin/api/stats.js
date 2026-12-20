@@ -91,7 +91,7 @@ export async function onRequestGet({ request, env }) {
     for (let i = 0; i < days; i++) dates.push(new Date(today.getTime() - i * 864e5).toISOString().slice(0, 10));
     const sum = async t => (await Promise.all(dates.map(d => env.STATS.get('ev:' + t + ':' + d)))).reduce((s, v) => s + (parseInt(v) || 0), 0);
     events = {};
-    for (const t of ['est', 'form', 'wa', 'call']) events[t] = { total: await sum(t), fromAds: await sum(t + '_ad') };
+    for (const t of ['est', 'form', 'wa', 'call', 'rim1', 'rim2', 'rimcb', 'rimwa', 'rimct']) events[t] = { total: await sum(t), fromAds: await sum(t + '_ad') };
   }
   return json({
     events,

@@ -43,6 +43,53 @@
 
 <div class="ticker" aria-label="Areas we work in"><div id="tick"></div></div>
 
+<section class="rim" id="reimagine" aria-label="re imagine: see your room redesigned">
+<style>
+.rim{background:#1c1a19;color:#f3eee6;padding:clamp(56px,7vw,100px) max(5vw,18px);position:relative;overflow:hidden}
+.rim::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 80% at 100% 0,rgba(186,52,48,.35),transparent 60%);pointer-events:none}
+.rim .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(32px,5vw,80px);align-items:center}
+.rim .new{display:inline-flex;align-items:center;gap:8px;font:500 16px Saira,sans-serif;letter-spacing:.02em;color:#fff;background:var(--red);padding:6px 14px;border-radius:20px}
+.rim .new i{width:7px;height:7px;border-radius:50%;background:#fff;animation:rimp 1.6s ease-in-out infinite}
+@keyframes rimp{50%{opacity:.25}}
+.rim h2{color:#fff;margin:20px 0 0;font-size:clamp(34px,4.6vw,58px)}
+.rim h2 em{color:var(--red2);font-style:normal;font-weight:400}
+.rim p{font-size:18px;color:#cfc7bc;max-width:46ch;margin:20px 0 0}
+.rim .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.rim .acts .btn{font-size:16px;padding:15px 26px}
+.rim .acts .btn:not(.solid){border-color:rgba(255,255,255,.4);color:#fff}
+.rim .acts .btn:not(.solid):hover{background:#fff;color:#1c1a19}
+.rim .how{display:flex;flex-wrap:wrap;gap:18px;margin-top:26px;font-size:14px;color:#a69f97}
+.rim .how b{color:#fff;font-weight:600;margin-right:6px}
+.rim .demo{position:relative}
+.rim .cmp{aspect-ratio:4/3;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.rim .demo .tag{position:absolute;left:16px;bottom:16px;background:rgba(20,18,17,.8);color:#fff;font-size:13px;padding:7px 12px;pointer-events:none}
+@media(max-width:860px){.rim .wrap{grid-template-columns:1fr}.rim .demo{order:-1}}
+</style>
+<div class="wrap">
+  <div>
+    <span class="new"><i></i>re imagine</span>
+    <h2>Snap your room.<br>See it <em>re imagined.</em></h2>
+    <p>Take a photo of any room, pick a style, and our AI shows you what it could become in about 15 seconds. Love it? We design and build it for real.</p>
+    <div class="acts">
+      <a class="btn solid" href="/reimagine?cam=1">📷 Take a photo</a>
+      <a class="btn" href="/reimagine">⬆ Upload a photo</a>
+    </div>
+    <div class="how"><span><b>1</b>Photo</span><span><b>2</b>Pick a style</span><span><b>3</b>See your new room</span><span>1 free design · no sign-up</span></div>
+  </div>
+  <div class="demo">
+    <div class="cmp" id="rimCmp" style="--x:50%"><img src="/api/rim-img?n=after" alt="Example: the same room redesigned in modern luxury style by re imagine" loading="lazy"><img class="before" src="/api/rim-img?n=before" alt="Example: an empty room photo before re imagine" loading="lazy"><span class="lb" style="left:16px">Before</span><span class="lb" style="right:16px">re imagined</span><div class="handle"></div><input type="range" min="0" max="100" value="50" aria-label="Compare the example room before and after"></div>
+    <span class="tag">Example · Modern luxury style</span>
+  </div>
+</div>
+<script>
+(function(){var c=document.getElementById('rimCmp');if(!c)return;var r=c.querySelector('input'),t=0,on=true,raf;
+function set(v){c.style.setProperty('--x',v+'%');r.value=v}
+r.addEventListener('input',function(e){on=false;cancelAnimationFrame(raf);set(e.target.value)});
+if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var io=new IntersectionObserver(function(en){if(en[0].isIntersecting&&on){var s=performance.now();(function f(n){if(!on)return;set(50+38*Math.sin((n-s)/1400));raf=requestAnimationFrame(f)})(s)}else cancelAnimationFrame(raf)});io.observe(c)})();
+</script>
+</section>
+
 <section class="band about" id="about"><div class="wrap"><div class="grid">
   <figure class="pic" id="aboutPic" style="margin:0"><img src="img/about-living.jpg" alt="Sunlit double-height living room with cream sofa, marble coffee table and open kitchen beyond" loading="lazy"><figcaption>Contemporary living · design concept</figcaption></figure>
   <div class="txt">
