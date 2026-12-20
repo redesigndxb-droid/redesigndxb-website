@@ -45,6 +45,16 @@
 .styles button b{display:block;font:500 17px Saira,sans-serif;margin-bottom:3px}
 .styles button span{color:var(--mute);font-size:13px;line-height:1.4;display:block}
 .styles button[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);background:light-dark(#fbf1ef,#2a1d1c)}
+.step h2 .opt{font:400 14px Manrope,sans-serif;color:var(--mute);margin-left:8px;vertical-align:middle}
+.step .sub{color:var(--mute);margin:-4px 0 12px;font-size:15px;max-width:62ch}
+#brief{width:100%;box-sizing:border-box;padding:14px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,sans-serif;resize:vertical;min-height:96px}
+#brief:focus{outline:none;border-color:var(--red)}
+#brief.need{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.ideas{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ideas button{border:1px dashed var(--line);background:none;color:var(--ink);padding:7px 12px;border-radius:99px;font:13px Manrope,sans-serif;cursor:pointer}
+.ideas button:hover{border-color:var(--red);color:var(--red)}
+.step .count{display:block;color:var(--mute);margin-top:6px;font-size:12px;text-align:right}
+.styles button.own{border-style:dashed}
 .go{margin-top:8px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 .go .btn{font-size:17px;padding:16px 30px}
 .go small{color:var(--mute)}
@@ -125,6 +135,16 @@
   </div></div>
 
   <div class="step"><span class="n">3</span><div>
+    <h2>Tell us your idea <small class="opt">optional</small></h2>
+    <p class="sub">Describe the room you want in your own words: colours, materials, furniture, lighting, anything you have in mind.</p>
+    <textarea id="brief" maxlength="300" rows="3" placeholder="e.g. Grey and gold colours, a TV wall with wooden panels, a big L-shaped sofa, false ceiling with warm hidden lights and lots of plants"></textarea>
+    <div class="ideas" id="ideas" aria-label="Quick ideas">
+      <button type="button">TV wall</button><button type="button">Wooden false ceiling</button><button type="button">Warm hidden lighting</button><button type="button">More storage</button><button type="button">Marble floor</button><button type="button">Wallpaper feature wall</button><button type="button">Kid friendly</button><button type="button">Lots of plants</button>
+    </div>
+    <small class="count" id="briefCount">0 / 300</small>
+  </div></div>
+
+  <div class="step"><span class="n">4</span><div>
     <h2>Choose a style</h2>
     <div class="styles" id="styles">
       <button type="button" data-v="modern" aria-pressed="true"><b>Modern</b><span>Warm neutrals, oak, soft cove lighting</span></button>
@@ -135,6 +155,7 @@
       <button type="button" data-v="scandi"><b>Scandinavian</b><span>Light wood, cosy fabrics, plants</span></button>
       <button type="button" data-v="industrial"><b>Industrial</b><span>Metal, concrete, leather, warm pendants</span></button>
       <button type="button" data-v="classic"><b>Classic</b><span>Mouldings, cream and gold, crystal</span></button>
+      <button type="button" data-v="own" class="own"><b>✎ My own idea</b><span>Use only what I wrote above</span></button>
     </div>
     <div class="go"><button class="btn solid" id="goBtn" disabled>re imagine my room →</button><small id="goHint">Add a photo to start</small></div>
     <div class="msg" id="msg"></div>
@@ -219,6 +240,10 @@ var ev=function(t){try{window.rdEvent&&rdEvent(t)}catch(e){}};
 function againAt(){var d=new Date(until());return d.toLocaleString('en-GB',{weekday:'short',hour:'numeric',minute:'2-digit',hour12:true}).replace(',','')}
 function doneMsg(){msg('You\u2019ve used both designs. You can try re imagine again on <b>'+againAt()+'</b>. Our designers can take it from here.')}
 var lead=function(){try{return JSON.parse(LS('rim_lead')||'null')}catch(e){return null}};
+var brief=function(){return ($('brief').value||'').replace(/\s+/g,' ').trim().slice(0,300)};
+$('brief').addEventListener('input',function(){this.classList.remove('need');$('briefCount').textContent=this.value.length+' / 300'});
+$('ideas').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var t=$('brief'),v=t.value.trim(),add=b.textContent;
+  if(v.toLowerCase().indexOf(add.toLowerCase())>-1)return;t.value=(v?v.replace(/[,.\s]*$/,'')+', ':'')+add;if(t.value.length>300)t.value=t.value.slice(0,300);t.dispatchEvent(new Event('input'))});
 var sName=function(){return document.querySelector('#styles [aria-pressed=true] b').textContent};
 var rName=function(){return document.querySelector('#rooms [aria-pressed=true]').textContent};
 var show=function(id,on){$(id).classList.toggle('on',!!on)};
@@ -262,6 +287,7 @@ function gate(){
 }
 async function go(){
   if(!photo||busy)return;
+  if(style==='own'&&!brief()){$('brief').classList.add('need');scrollTo('brief');$('brief').focus();msg('Please write your idea first, or pick one of the styles.');return}
   if(!gate())return;
   busy=true;msg('');show('cb',0);show('ver',0);
   show('wait',1);$('goBtn').disabled=true;scrollTo('wait');
@@ -269,6 +295,7 @@ async function go(){
   var timer=setInterval(function(){var p=Math.min(94,(Date.now()-t0)/160);bar.style.width=p+'%';if(p>ti*15+14&&ti<tips.length-1){ti++;$('waitTxt').textContent=tips[ti]}},400);
   var w,h;if(aspect>=1){w=1024;h=Math.round(1024/aspect)}else{h=1024;w=Math.round(1024*aspect)}
   var fd=new FormData();fd.append('image',photo,'room.jpg');fd.append('style',style);fd.append('room',room);fd.append('w',w);fd.append('h',h);
+  if(brief())fd.append('brief',brief());
   if(ticket())fd.append('ticket',ticket());
   fd.append('dev',dev);if(owner)fd.append('own','1');
   try{
@@ -350,7 +377,7 @@ $('ack').addEventListener('click',function(e){if(e.target===this)this.classList.
 async function quickCb(L){
   // details already known: send the enquiry to our inbox straight away and thank them
   show('cb',0);
-  var ok=await mail({_subject:'re imagine: call back request from '+L.n,_template:'table',_captcha:'false',source:'re imagine (AI room design on redesigndxb.com)',request:'Liked the AI design, wants a call back (tapped the button, details already given)',name:L.n,mobile:L.p,email:L.e,room:rName(),style:sName(),designs_used_today:String(used())},true);
+  var ok=await mail({_subject:'re imagine: call back request from '+L.n,_template:'table',_captcha:'false',source:'re imagine (AI room design on redesigndxb.com)',request:'Liked the AI design, wants a call back (tapped the button, details already given)',name:L.n,mobile:L.p,email:L.e,room:rName(),style:sName(),their_idea:brief()||'-',designs_used_today:String(used())},true);
   if(ok){ack(L.n,L.p);ev('rimcb');try{window.fbq&&fbq('track','Lead',{content_name:'re imagine call back'})}catch(er){}}
   else msg('Sorry, your request did not send. Please try again in a moment or call us on +971 50 658 8157.');
 }
@@ -364,7 +391,7 @@ $('cbForm').addEventListener('submit',async function(e){e.preventDefault();
   var n=$('cName').value.trim(),p=$('cPhone').value.trim(),em=$('cEmail').value.trim();
   if(n.length<2||!okPhone(p)||!okMail(em)){$('cMsg').textContent='Please add your name, mobile number and email.';return}
   $('cBtn').disabled=true;$('cBtn').textContent='Sending…';
-  var ok=await mail({_subject:'re imagine: call back request from '+n,_template:'table',_captcha:'false',source:'re imagine (AI room design on redesigndxb.com)',request:'Liked the AI design, wants a call back',name:n,mobile:p,email:em,room:rName(),style:sName(),designs_used_today:String(used())},true);
+  var ok=await mail({_subject:'re imagine: call back request from '+n,_template:'table',_captcha:'false',source:'re imagine (AI room design on redesigndxb.com)',request:'Liked the AI design, wants a call back',name:n,mobile:p,email:em,room:rName(),style:sName(),their_idea:brief()||'-',designs_used_today:String(used())},true);
   $('cBtn').disabled=false;$('cBtn').textContent='Request my call back →';
   if(ok){LS('rim_lead',JSON.stringify({n:n,p:p,e:em}));if(used()<2&&!ticket())getTicket(p);show('cb',0);ack(n,p);ev('rimcb');
     try{window.fbq&&fbq('track','Lead',{content_name:'re imagine call back'})}catch(er){}}
@@ -380,7 +407,7 @@ $('vForm').addEventListener('submit',async function(e){e.preventDefault();
   $('vBtn').disabled=false;$('vBtn').textContent='Get my 2nd design →';
   if(t!==true){$('vMsg').textContent=(typeof t==='string'&&t)||'Sorry, that did not work. Please check your mobile number and try again.';return}
   LS('rim_lead',JSON.stringify({n:n,p:p,e:em}));
-  mail({_subject:'re imagine 2nd try: '+n+' wants another design',_template:'table',_captcha:'false',source:'re imagine (AI room design on redesigndxb.com)',status:'Used the free design and gave details for a 2nd',name:n,mobile:p,email:em,room:rName(),style:sName()},true);
+  mail({_subject:'re imagine 2nd try: '+n+' wants another design',_template:'table',_captcha:'false',source:'re imagine (AI room design on redesigndxb.com)',status:'Used the free design and gave details for a 2nd',name:n,mobile:p,email:em,room:rName(),style:sName(),their_idea:brief()||'-'},true);
   try{window.fbq&&fbq('track','Lead',{content_name:'re imagine 2nd try'})}catch(er){}
   show('ver',0);msg('Thank you, '+n.split(' ')[0]+'! Creating your 2nd design now.');
   go();
