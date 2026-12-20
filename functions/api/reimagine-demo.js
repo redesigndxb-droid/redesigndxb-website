@@ -43,7 +43,8 @@ export async function onRequestPost({ request, env }) {
 export async function onRequestDelete({ request, env }) {
   if (new URL(request.url).searchParams.get('k') !== KEY || !env.STATS) return new Response('no', { status: 404 });
   const ip = request.headers.get('cf-connecting-ip') || 'x';
-  const d = new Date(Date.now() + 4 * 36e5).toISOString().slice(0, 10);
-  await env.STATS.delete('aiip:' + d + ':' + ip);
+  const dev = (new URL(request.url).searchParams.get('dev') || '').replace(/[^a-z0-9]/gi, '').slice(0, 40);
+  await env.STATS.delete('rimw:ip:' + ip);
+  if (dev) await env.STATS.delete('rimw:dev:' + dev);
   return new Response('reset', { headers: cors });
 }

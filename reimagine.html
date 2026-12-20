@@ -207,10 +207,17 @@ var $=function(i){return document.getElementById(i)};
 var MAIL='redesigndxb@gmail.com', WA='971506588157';
 var photo=null, photoURL=null, afterBlob=null, afterURL=null, room='living', style='modern', busy=false, aspect=4/3;
 var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
-var today=new Date(Date.now()+4*36e5).toISOString().slice(0,10);
-var used=function(){return LS('rim_day')===today?(parseInt(LS('rim_used'))||0):0};
-var setUsed=function(n){LS('rim_day',today);LS('rim_used',String(n))};
-var ticket=function(){return LS('rim_pass_day')===today?LS('rim_pass'):null};
+/* each visitor gets 2 designs per 24 hours, counted from their 1st design (the server enforces the same by IP and device) */
+var DAY=864e5;
+var dev=LS('rim_dev');if(!dev){dev=(Date.now().toString(36)+Math.random().toString(36).slice(2,10));LS('rim_dev',dev)}
+var owner=LS('rd_owner')==='1';
+var until=function(){return parseInt(LS('rim_until'))||0};
+var used=function(){return until()>Date.now()?(parseInt(LS('rim_used'))||0):0};
+var setUsed=function(n,u){if(u)LS('rim_until',String(u));else if(until()<=Date.now())LS('rim_until',String(Date.now()+DAY));LS('rim_used',String(n))};
+var ticket=function(){return (parseInt(LS('rim_pass_t'))||0)+DAY>Date.now()?LS('rim_pass'):null};
+var ev=function(t){try{window.rdEvent&&rdEvent(t)}catch(e){}};
+function againAt(){var d=new Date(until());return d.toLocaleString('en-GB',{weekday:'short',hour:'numeric',minute:'2-digit',hour12:true}).replace(',','')}
+function doneMsg(){msg('You\u2019ve used both designs. You can try re imagine again on <b>'+againAt()+'</b>. Our designers can take it from here.')}
 var lead=function(){try{return JSON.parse(LS('rim_lead')||'null')}catch(e){return null}};
 var sName=function(){return document.querySelector('#styles [aria-pressed=true] b').textContent};
 var rName=function(){return document.querySelector('#rooms [aria-pressed=true]').textContent};
@@ -249,7 +256,7 @@ $('up').addEventListener('change',function(e){load(e.target.files[0])});
 var tips=['Studying your room…','Measuring walls and windows…','Choosing materials…','Placing furniture…','Setting the lighting…','Adding the finishing touches…'];
 function gate(){
   var u=used();
-  if(u>=2){humanLinks();show('res',!!afterURL);show('human',1);scrollTo('human');msg('You\u2019ve used both designs for today. Our designers can take it from here.');return false}
+  if(u>=2){humanLinks();show('res',!!afterURL);show('human',1);scrollTo('human');doneMsg();return false}
   if(u===1&&!ticket()){show('ver',1);scrollTo('ver');$('vName').focus();return false}
   return true;
 }
@@ -263,10 +270,11 @@ async function go(){
   var w,h;if(aspect>=1){w=1024;h=Math.round(1024/aspect)}else{h=1024;w=Math.round(1024*aspect)}
   var fd=new FormData();fd.append('image',photo,'room.jpg');fd.append('style',style);fd.append('room',room);fd.append('w',w);fd.append('h',h);
   if(ticket())fd.append('ticket',ticket());
+  fd.append('dev',dev);if(owner)fd.append('own','1');
   try{
     var r=await fetch('/api/reimagine',{method:'POST',body:fd});
     if(r.status===429){var j=await r.json().catch(function(){return{}});
-      if(j.scope==='visitor'){setUsed(2);humanLinks();show('human',1);msg('You\u2019ve used both designs for today. Our designers can take it from here.')}
+      if(j.scope==='visitor'){setUsed(2,j.until);humanLinks();show('human',1);doneMsg()}
       else msg('Our AI designer is very busy right now. Please try again later, or <a href="'+waLink('Hi Re Design, I tried re imagine and would like design ideas for my room. I\u2019ll send a photo.')+'" target="_blank" rel="noopener">send your photo to our designer on WhatsApp</a>.');
       throw 0}
     if(r.status===403){setUsed(1);show('ver',1);scrollTo('ver');throw 0}
@@ -274,9 +282,9 @@ async function go(){
     afterBlob=await r.blob();if(afterURL)URL.revokeObjectURL(afterURL);afterURL=URL.createObjectURL(afterBlob);
     $('after').src=afterURL;$('before').src=photoURL;$('cmp').style.aspectRatio=String(aspect);
     $('cmp').style.setProperty('--x','50%');$('cmp').querySelector('input').value=50;
-    setUsed(used()+1);
+    setUsed(used()+1,parseInt(r.headers.get('x-rim-until'))||0);
     var left=3-used();
-    $('triesLeft').textContent=used()===1?(ticket()?'You have 1 more design today.':'Want a 2nd design? Tap Try another style and add your details.'):'';
+    $('triesLeft').textContent=used()===1?(ticket()?'You have 1 more design.':'Want a 2nd design? Tap Try another style and add your details.'):'';
     $('again').style.display=left>0?'':'none';
     bar.style.width='100%';show('res',1);
     if(used()>=2){humanLinks();show('human',1)}
@@ -343,12 +351,12 @@ async function quickCb(L){
   // details already known: send the enquiry to our inbox straight away and thank them
   show('cb',0);
   var ok=await mail({_subject:'re imagine: call back request from '+L.n,_template:'table',_captcha:'false',source:'re imagine (AI room design on redesigndxb.com)',request:'Liked the AI design, wants a call back (tapped the button, details already given)',name:L.n,mobile:L.p,email:L.e,room:rName(),style:sName(),designs_used_today:String(used())},true);
-  if(ok){ack(L.n,L.p);try{window.fbq&&fbq('track','Lead',{content_name:'re imagine call back'})}catch(er){}}
+  if(ok){ack(L.n,L.p);ev('rimcb');try{window.fbq&&fbq('track','Lead',{content_name:'re imagine call back'})}catch(er){}}
   else msg('Sorry, your request did not send. Please try again in a moment or call us on +971 50 658 8157.');
 }
 async function getTicket(p){
   try{var r=await fetch('/api/otp',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'lead',phone:p})});
-    var j=await r.json().catch(function(){return{}});if(r.ok&&j.ticket){LS('rim_pass',j.ticket);LS('rim_pass_day',today);return true}
+    var j=await r.json().catch(function(){return{}});if(r.ok&&j.ticket){LS('rim_pass',j.ticket);LS('rim_pass_t',String(Date.now()));return true}
     return j.message||false}catch(e){return false}
 }
 $('cbBtn').addEventListener('click',openCb);$('humCb').addEventListener('click',openCb);
@@ -358,7 +366,7 @@ $('cbForm').addEventListener('submit',async function(e){e.preventDefault();
   $('cBtn').disabled=true;$('cBtn').textContent='Sending…';
   var ok=await mail({_subject:'re imagine: call back request from '+n,_template:'table',_captcha:'false',source:'re imagine (AI room design on redesigndxb.com)',request:'Liked the AI design, wants a call back',name:n,mobile:p,email:em,room:rName(),style:sName(),designs_used_today:String(used())},true);
   $('cBtn').disabled=false;$('cBtn').textContent='Request my call back →';
-  if(ok){LS('rim_lead',JSON.stringify({n:n,p:p,e:em}));if(used()<2&&!ticket())getTicket(p);show('cb',0);ack(n,p);
+  if(ok){LS('rim_lead',JSON.stringify({n:n,p:p,e:em}));if(used()<2&&!ticket())getTicket(p);show('cb',0);ack(n,p);ev('rimcb');
     try{window.fbq&&fbq('track','Lead',{content_name:'re imagine call back'})}catch(er){}}
   else $('cMsg').textContent='Sorry, that did not send. Please try again or WhatsApp us on +971 50 658 8157.';
 });
@@ -378,8 +386,12 @@ $('vForm').addEventListener('submit',async function(e){e.preventDefault();
   go();
 });
 
+/* admin page counts for the 'Not quite what you pictured?' buttons */
+$('humWa').addEventListener('click',function(){ev('rimwa')});
+$('humMail').addEventListener('click',function(){ev('rimct')});
+document.querySelector('#human a[href^="tel:"]').addEventListener('click',function(){ev('rimct')});
 if(/[?&]cam=1/.test(location.search))setTimeout(function(){try{$('cam').click()}catch(e){}},300);
-if(used()>=2){humanLinks();show('human',1)}
+if(used()>=2){humanLinks();show('human',1);doneMsg()}
 })();
 </script>
 <footer><div class="wrap">
