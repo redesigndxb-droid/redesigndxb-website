@@ -1,13 +1,13 @@
 // ReImagine: turns a visitor's room photo into an AI interior design concept.
 // Uses Cloudflare Workers AI (binding "AI", model FLUX.2 klein 9B). Free allowance: 10,000 neurons a day on the account,
 // about 6-7 redesigns; beyond that Cloudflare's paid plan bills per use. Daily and monthly caps (STATS KV) keep the bill predictable.
-// Each visitor gets 2 free designs a day and a 3rd after verifying their mobile number (/api/otp).
+// Each visitor gets 1 free design a day and a 2nd after adding their details and verifying their mobile number (/api/otp).
 // POST multipart: image (JPEG, max 512px each side), style, room, w, h  ->  image/jpeg
 
 const MODEL = '@cf/black-forest-labs/flux-2-klein-9b';
 const DAILY_LIMIT = 300;      // whole site, per Dubai day (about USD 4.70 at most)
 const MONTHLY_LIMIT = 3000;   // whole site, per month (about USD 47 at most)
-const PER_VISITOR = 3;        // per IP address, per Dubai day: 2 free + 1 after mobile verification
+const PER_VISITOR = 2;        // per IP address, per Dubai day: 1 free + 1 after details + mobile verification
 
 const STYLES = {
   modern: 'modern contemporary style, warm neutral palette, clean lines, oak wood, soft linen fabrics, concealed LED cove lighting',
@@ -57,7 +57,7 @@ export async function onRequestPost({ request, env }) {
     const [all, mine, mon] = (await Promise.all([env.STATS.get(kAll), env.STATS.get(kIp), env.STATS.get(kMon)])).map(v => parseInt(v) || 0);
     if (all >= DAILY_LIMIT || mon >= MONTHLY_LIMIT) return json({ error: 'limit', scope: 'site' }, 429);
     if (mine >= PER_VISITOR) return json({ error: 'limit', scope: 'visitor' }, 429);
-    if (mine >= 2) {
+    if (mine >= 1) {
       const tok = String(form.get('ticket') || '');
       if (!tok || !(await env.STATS.get('otpok:' + tok))) return json({ error: 'verify' }, 403);
     }

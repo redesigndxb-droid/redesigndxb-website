@@ -95,7 +95,7 @@
   <span class="crumb"><a href="/">Home</a> / re imagine</span>
   <h1>re imagine <em>your room.</em></h1>
   <p>Take a photo of any room, pick a style, and see what it could become in about 15 seconds. Like what you see? Our team designs and builds it for real.</p>
-  <div class="tags"><span>2 free designs</span><span>No sign-up</span><span>Works on your phone</span><span>Your photo is not stored</span></div>
+  <div class="tags"><span>1 free design</span><span>No sign-up</span><span>Works on your phone</span><span>Your photo is not stored</span></div>
 </div></section>
 
 <section style="padding:0 max(5vw,18px) clamp(60px,8vw,110px)">
@@ -158,10 +158,10 @@
     <div class="ok" id="cOk"></div>
   </div>
 
-  <!-- 3rd try: details + mobile verification -->
+  <!-- 2nd try: details + mobile verification -->
   <div class="rform" id="ver">
     <h3>Want one more design?</h3>
-    <p>You've used your 2 free designs. Add your details and verify your mobile number to unlock a 3rd design.</p>
+    <p>You've used your free design. Add your details and verify your mobile number to unlock a 2nd design.</p>
     <form id="vForm" novalidate>
       <input id="vName" autocomplete="name" placeholder="Your name *">
       <input id="vPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Mobile number, e.g. 050 123 4567 *">
@@ -236,8 +236,8 @@ $('up').addEventListener('change',function(e){load(e.target.files[0])});
 var tips=['Studying your room…','Measuring walls and windows…','Choosing materials…','Placing furniture…','Setting the lighting…','Adding the finishing touches…'];
 function gate(){
   var u=used();
-  if(u>=3){humanLinks();show('res',!!afterURL);show('human',1);scrollTo('human');msg('You\u2019ve used all 3 designs for today. Our designers can take it from here.');return false}
-  if(u===2&&!ticket()){show('ver',1);scrollTo('ver');$('vName').focus();return false}
+  if(u>=2){humanLinks();show('res',!!afterURL);show('human',1);scrollTo('human');msg('You\u2019ve used both designs for today. Our designers can take it from here.');return false}
+  if(u===1&&!ticket()){show('ver',1);scrollTo('ver');$('vName').focus();return false}
   return true;
 }
 async function go(){
@@ -253,20 +253,20 @@ async function go(){
   try{
     var r=await fetch('/api/reimagine',{method:'POST',body:fd});
     if(r.status===429){var j=await r.json().catch(function(){return{}});
-      if(j.scope==='visitor'){setUsed(3);humanLinks();show('human',1);msg('You\u2019ve used all 3 designs for today. Our designers can take it from here.')}
+      if(j.scope==='visitor'){setUsed(2);humanLinks();show('human',1);msg('You\u2019ve used both designs for today. Our designers can take it from here.')}
       else msg('Our AI designer is very busy right now. Please try again later, or <a href="'+waLink('Hi Re Design, I tried re imagine and would like design ideas for my room. I\u2019ll send a photo.')+'" target="_blank" rel="noopener">send your photo to our designer on WhatsApp</a>.');
       throw 0}
-    if(r.status===403){setUsed(2);show('ver',1);scrollTo('ver');throw 0}
+    if(r.status===403){setUsed(1);show('ver',1);scrollTo('ver');throw 0}
     if(!r.ok){var j2=await r.json().catch(function(){return{}});msg(j2.message||'Something went wrong. Please try again in a minute.');throw 0}
     afterBlob=await r.blob();if(afterURL)URL.revokeObjectURL(afterURL);afterURL=URL.createObjectURL(afterBlob);
     $('after').src=afterURL;$('before').src=photoURL;$('cmp').style.aspectRatio=String(aspect);
     $('cmp').style.setProperty('--x','50%');$('cmp').querySelector('input').value=50;
     setUsed(used()+1);
     var left=3-used();
-    $('triesLeft').textContent=used()===1?'You have 1 more free design today.':(used()===2?'Want a 3rd design? Verify your mobile to unlock it.':'');
+    $('triesLeft').textContent=used()===1?'Want a 2nd design? Add your details and verify your mobile to unlock it.':'';
     $('again').style.display=left>0?'':'none';
     bar.style.width='100%';show('res',1);
-    if(used()>=3){humanLinks();show('human',1)}
+    if(used()>=2){humanLinks();show('human',1)}
     setTimeout(function(){$('res').scrollIntoView({behavior:'smooth',block:'start'})},60);
     try{window.fbq&&fbq('trackCustom','ReImagine',{style:style,room:room,n:used()})}catch(e){}
   }catch(e){if(e!==0)msg('We could not reach the design service. Please check your connection and try again.')}
@@ -327,7 +327,7 @@ $('cbForm').addEventListener('submit',async function(e){e.preventDefault();
   else $('cMsg').textContent='Sorry, that did not send. Please try again or WhatsApp us on +971 50 658 8157.';
 });
 
-/* 3rd try: details + mobile code */
+/* 2nd try: details + mobile code */
 var vPhoneVal='';
 $('vForm').addEventListener('submit',async function(e){e.preventDefault();
   var n=$('vName').value.trim(),p=$('vPhone').value.trim(),em=$('vEmail').value.trim();
@@ -338,8 +338,8 @@ $('vForm').addEventListener('submit',async function(e){e.preventDefault();
     var j=await r.json().catch(function(){return{}});
     if(!r.ok||!j.ok){$('vMsg').textContent=j.message||'We could not send a code to that number. Please check it and try again.';throw 0}
     vPhoneVal=p;
-    mail({_subject:'re imagine 3rd try: '+n+' wants another design',_template:'table',_captcha:'false',source:'re imagine (AI room design on redesigndxb.com)',status:'Used 2 free designs, verifying mobile for a 3rd',name:n,mobile:p,email:em,room:rName(),style:sName()},true);
-    try{window.fbq&&fbq('track','Lead',{content_name:'re imagine 3rd try'})}catch(er){}
+    mail({_subject:'re imagine 2nd try: '+n+' wants another design',_template:'table',_captcha:'false',source:'re imagine (AI room design on redesigndxb.com)',status:'Used the free design, verifying mobile for a 2nd',name:n,mobile:p,email:em,room:rName(),style:sName()},true);
+    try{window.fbq&&fbq('track','Lead',{content_name:'re imagine 2nd try'})}catch(er){}
     $('vForm').style.display='none';$('codeForm').style.display='';
     $('codeMsg').innerHTML=j.demo?'<b>DEMO:</b> SMS is not connected yet, your code is <b>'+j.code+'</b>':'We sent a 6-digit code to '+p+'.';
     $('vCode').focus();
@@ -354,13 +354,13 @@ $('codeForm').addEventListener('submit',async function(e){e.preventDefault();
     var j=await r.json().catch(function(){return{}});
     if(!r.ok||!j.ticket){$('codeMsg').textContent=j.message||'That code is not right. Please check and try again.';throw 0}
     LS('rim_pass',j.ticket);LS('rim_pass_day',today);
-    show('ver',0);msg('Verified, thank you! Your 3rd design is unlocked. Pick a style and tap re imagine my room.');scrollTo('styles');
+    show('ver',0);msg('Verified, thank you! Your 2nd design is unlocked. Pick a style and tap re imagine my room.');scrollTo('styles');
   }catch(er){}
   $('codeBtn').disabled=false;
 });
 
 if(/[?&]cam=1/.test(location.search))setTimeout(function(){try{$('cam').click()}catch(e){}},300);
-if(used()>=3){humanLinks();show('human',1)}
+if(used()>=2){humanLinks();show('human',1)}
 })();
 </script>
 <footer><div class="wrap">
