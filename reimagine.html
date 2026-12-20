@@ -158,19 +158,15 @@
     <div class="ok" id="cOk"></div>
   </div>
 
-  <!-- 2nd try: details + mobile verification -->
+  <!-- 2nd try: details unlock it -->
   <div class="rform" id="ver">
     <h3>Want one more design?</h3>
-    <p>You've used your free design. Add your details and verify your mobile number to unlock a 2nd design.</p>
+    <p>You've used your free design. Add your details and your 2nd design starts straight away.</p>
     <form id="vForm" novalidate>
       <input id="vName" autocomplete="name" placeholder="Your name *">
       <input id="vPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Mobile number, e.g. 050 123 4567 *">
       <input id="vEmail" type="email" autocomplete="email" placeholder="Email *">
-      <div class="row"><button class="btn solid" type="submit" id="vBtn">Send me a code →</button><small id="vMsg">We'll send a 6-digit code to your mobile.</small></div>
-    </form>
-    <form id="codeForm" novalidate style="display:none;margin-top:14px;grid-template-columns:minmax(0,240px)">
-      <input id="vCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" style="max-width:220px;letter-spacing:.3em;font-size:20px">
-      <div class="row"><button class="btn solid" type="submit" id="codeBtn">Verify &amp; unlock →</button><small id="codeMsg"></small></div>
+      <div class="row"><button class="btn solid" type="submit" id="vBtn">Get my 2nd design →</button><small id="vMsg">We'll only use this to talk about your project. <a href="/privacy">Privacy</a></small></div>
     </form>
   </div>
 
@@ -199,6 +195,7 @@ var today=new Date(Date.now()+4*36e5).toISOString().slice(0,10);
 var used=function(){return LS('rim_day')===today?(parseInt(LS('rim_used'))||0):0};
 var setUsed=function(n){LS('rim_day',today);LS('rim_used',String(n))};
 var ticket=function(){return LS('rim_pass_day')===today?LS('rim_pass'):null};
+var lead=function(){try{return JSON.parse(LS('rim_lead')||'null')}catch(e){return null}};
 var sName=function(){return document.querySelector('#styles [aria-pressed=true] b').textContent};
 var rName=function(){return document.querySelector('#rooms [aria-pressed=true]').textContent};
 var show=function(id,on){$(id).classList.toggle('on',!!on)};
@@ -263,7 +260,7 @@ async function go(){
     $('cmp').style.setProperty('--x','50%');$('cmp').querySelector('input').value=50;
     setUsed(used()+1);
     var left=3-used();
-    $('triesLeft').textContent=used()===1?'Want a 2nd design? Add your details and verify your mobile to unlock it.':'';
+    $('triesLeft').textContent=used()===1?(ticket()?'You have 1 more design today.':'Want a 2nd design? Tap Try another style and add your details.'):'';
     $('again').style.display=left>0?'':'none';
     bar.style.width='100%';show('res',1);
     if(used()>=2){humanLinks();show('human',1)}
@@ -314,7 +311,27 @@ var okPhone=function(p){return p.replace(/\D/g,'').length>=9};
 var okMail=function(m){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)};
 
 /* call back */
-function openCb(){show('cb',1);show('ver',0);scrollTo('cb');$('cName').focus()}
+function openCb(){
+  var L=lead();
+  if(L){quickCb(L);return}
+  show('cb',1);show('ver',0);scrollTo('cb');$('cName').focus()
+}
+function quickCb(L){
+  // details already known: open WhatsApp to us with the request written, and email the design straight away
+  var first=L.n.split(' ')[0];
+  var t='Hi Re Design, I\u2019m '+L.n+'. I tried re imagine on your website and I like the '+sName()+' '+rName().toLowerCase()+' design. Please call me back on '+L.p+'.';
+  window.open(waLink(t),'_blank');
+  mail({_subject:'re imagine: call back request from '+L.n,_template:'table',_captcha:'false',source:'re imagine (AI room design on redesigndxb.com)',request:'Liked the AI design, wants a call back (tapped the button, details already given)',name:L.n,mobile:L.p,email:L.e,room:rName(),style:sName(),designs_used_today:String(used())},true);
+  show('cb',1);show('ver',0);$('cbForm').style.display='none';
+  $('cOk').innerHTML='<b>Thank you, '+first+'!</b> Your call back request is sent with your design. We\u2019ve also opened WhatsApp with your message to us, just tap Send. Our designer will call you on '+L.p+' shortly.';
+  scrollTo('cb');
+  try{window.fbq&&fbq('track','Lead',{content_name:'re imagine call back'})}catch(er){}
+}
+async function getTicket(p){
+  try{var r=await fetch('/api/otp',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'lead',phone:p})});
+    var j=await r.json().catch(function(){return{}});if(r.ok&&j.ticket){LS('rim_pass',j.ticket);LS('rim_pass_day',today);return true}
+    return j.message||false}catch(e){return false}
+}
 $('cbBtn').addEventListener('click',openCb);$('humCb').addEventListener('click',openCb);
 $('cbForm').addEventListener('submit',async function(e){e.preventDefault();
   var n=$('cName').value.trim(),p=$('cPhone').value.trim(),em=$('cEmail').value.trim();
@@ -322,41 +339,24 @@ $('cbForm').addEventListener('submit',async function(e){e.preventDefault();
   $('cBtn').disabled=true;$('cBtn').textContent='Sending…';
   var ok=await mail({_subject:'re imagine: call back request from '+n,_template:'table',_captcha:'false',source:'re imagine (AI room design on redesigndxb.com)',request:'Liked the AI design, wants a call back',name:n,mobile:p,email:em,room:rName(),style:sName(),designs_used_today:String(used())},true);
   $('cBtn').disabled=false;$('cBtn').textContent='Request my call back →';
-  if(ok){$('cbForm').style.display='none';$('cOk').innerHTML='<b>Thank you, '+n.split(' ')[0]+'!</b> Our designer will call you shortly. Can\u2019t wait? <a href="'+waLink('Hi Re Design, I just requested a call back from re imagine. My name is '+n+'.')+'" target="_blank" rel="noopener">Message us on WhatsApp</a>.';
+  if(ok){LS('rim_lead',JSON.stringify({n:n,p:p,e:em}));if(used()<2&&!ticket())getTicket(p);$('cbForm').style.display='none';$('cOk').innerHTML='<b>Thank you, '+n.split(' ')[0]+'!</b> Our designer will call you shortly. Can\u2019t wait? <a href="'+waLink('Hi Re Design, I just requested a call back from re imagine. My name is '+n+'.')+'" target="_blank" rel="noopener">Message us on WhatsApp</a>.';
     try{window.fbq&&fbq('track','Lead',{content_name:'re imagine call back'})}catch(er){}}
   else $('cMsg').textContent='Sorry, that did not send. Please try again or WhatsApp us on +971 50 658 8157.';
 });
 
-/* 2nd try: details + mobile code */
-var vPhoneVal='';
+/* 2nd try: details unlock it, no code */
 $('vForm').addEventListener('submit',async function(e){e.preventDefault();
   var n=$('vName').value.trim(),p=$('vPhone').value.trim(),em=$('vEmail').value.trim();
   if(n.length<2||!okPhone(p)||!okMail(em)){$('vMsg').textContent='Please add your name, mobile number and email.';return}
-  $('vBtn').disabled=true;$('vBtn').textContent='Sending code…';
-  try{
-    var r=await fetch('/api/otp',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'send',phone:p})});
-    var j=await r.json().catch(function(){return{}});
-    if(!r.ok||!j.ok){$('vMsg').textContent=j.message||'We could not send a code to that number. Please check it and try again.';throw 0}
-    vPhoneVal=p;
-    mail({_subject:'re imagine 2nd try: '+n+' wants another design',_template:'table',_captcha:'false',source:'re imagine (AI room design on redesigndxb.com)',status:'Used the free design, verifying mobile for a 2nd',name:n,mobile:p,email:em,room:rName(),style:sName()},true);
-    try{window.fbq&&fbq('track','Lead',{content_name:'re imagine 2nd try'})}catch(er){}
-    $('vForm').style.display='none';$('codeForm').style.display='';
-    $('codeMsg').innerHTML=j.demo?'<b>DEMO:</b> SMS is not connected yet, your code is <b>'+j.code+'</b>':'We sent a 6-digit code to '+p+'.';
-    $('vCode').focus();
-  }catch(er){}
-  $('vBtn').disabled=false;$('vBtn').textContent='Send me a code →';
-});
-$('codeForm').addEventListener('submit',async function(e){e.preventDefault();
-  var code=$('vCode').value.replace(/\D/g,'');if(code.length!==6){$('codeMsg').textContent='Please enter the 6-digit code.';return}
-  $('codeBtn').disabled=true;
-  try{
-    var r=await fetch('/api/otp',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'verify',phone:vPhoneVal,code:code})});
-    var j=await r.json().catch(function(){return{}});
-    if(!r.ok||!j.ticket){$('codeMsg').textContent=j.message||'That code is not right. Please check and try again.';throw 0}
-    LS('rim_pass',j.ticket);LS('rim_pass_day',today);
-    show('ver',0);msg('Verified, thank you! Your 2nd design is unlocked. Pick a style and tap re imagine my room.');scrollTo('styles');
-  }catch(er){}
-  $('codeBtn').disabled=false;
+  $('vBtn').disabled=true;$('vBtn').textContent='One moment…';
+  var t=await getTicket(p);
+  $('vBtn').disabled=false;$('vBtn').textContent='Get my 2nd design →';
+  if(t!==true){$('vMsg').textContent=(typeof t==='string'&&t)||'Sorry, that did not work. Please check your mobile number and try again.';return}
+  LS('rim_lead',JSON.stringify({n:n,p:p,e:em}));
+  mail({_subject:'re imagine 2nd try: '+n+' wants another design',_template:'table',_captcha:'false',source:'re imagine (AI room design on redesigndxb.com)',status:'Used the free design and gave details for a 2nd',name:n,mobile:p,email:em,room:rName(),style:sName()},true);
+  try{window.fbq&&fbq('track','Lead',{content_name:'re imagine 2nd try'})}catch(er){}
+  show('ver',0);msg('Thank you, '+n.split(' ')[0]+'! Creating your 2nd design now.');
+  go();
 });
 
 if(/[?&]cam=1/.test(location.search))setTimeout(function(){try{$('cam').click()}catch(e){}},300);
