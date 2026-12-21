@@ -8,7 +8,7 @@ document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init','3554355461436650');
 fbq('track','PageView');
 /* remember if this visit came from a Meta ad (links tagged utm_source=meta) */
-try{if(/[?&]utm_source=meta\b/.test(location.search))sessionStorage.setItem('rd_ad','1')}catch(e){}
+try{if(/[?&](utm_source=meta\b|fbclid=)/.test(location.search))sessionStorage.setItem('rd_ad','1')}catch(e){}
 /* counts actions for the admin page (redesigndxb.com/admin); your own devices are skipped */
 window.rdEvent=function(t){try{
   if(localStorage.getItem('rd_owner')==='1')return;

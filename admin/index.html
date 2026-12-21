@@ -123,6 +123,14 @@ main{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 60px}
       <div class="kpi"><small>WhatsApp</small><b id="rWa">–</b><span>Tapped WhatsApp after designs</span></div>
       <div class="kpi"><small>Call / email</small><b id="rCt">–</b><span>Tapped call or email after designs</span></div>
     </div>
+    <h3 style="font-size:15px;font-weight:600;margin:18px 0 10px">Where visitors stop</h3>
+    <div class="adk" style="grid-template-columns:repeat(5,minmax(0,1fr));margin:0">
+      <div><small>Opened the page</small><b id="fV">–</b><span class="hint" id="fVa" style="display:block;margin:4px 0 0"></span></div>
+      <div><small>Added a photo</small><b id="fP">–</b></div>
+      <div><small>Pressed re imagine</small><b id="fG">–</b></div>
+      <div><small>Got a design</small><b id="fD">–</b></div>
+      <div><small>Errors</small><b id="fX">–</b></div>
+    </div>
   </div>
 
   <div class="card" style="margin-bottom:12px" id="adsCard"><h2>Meta ads (Instagram &amp; Facebook)</h2>
@@ -179,7 +187,9 @@ async function load(days,half){
  $('kEst').textContent=fmt(d.pages.filter(p=>/^\/estimate/.test(p.name)).reduce((a,p)=>a+p.views,0));
  {const E=d.events,set=(k,id,lbl)=>{const e=E&&E[k];$(id).textContent=e?fmt(e.total):'–';$(id+'Ad').textContent=e?(e.total?fmt(e.fromAds)+' from ads · ':'')+lbl:lbl};
   set('est','eEst','Instant estimate submitted');set('wa','eWa','Tapped a WhatsApp button');set('call','eCall','Tapped a phone number');set('form','eForm','Enquiry form sent');
-  [['rim1','r1'],['rim2','r2'],['rimcb','rCb'],['rimwa','rWa'],['rimct','rCt']].forEach(function(x){const e=E&&E[x[0]];$(x[1]).textContent=e?fmt(e.total):'–'});}
+  [['rim1','r1'],['rim2','r2'],['rimcb','rCb'],['rimwa','rWa'],['rimct','rCt'],['rimv','fV'],['rimp','fP'],['rimg','fG'],['rimx','fX']].forEach(function(x){const e=E&&E[x[0]];$(x[1]).textContent=e?fmt(e.total):'–'});
+  $('fD').textContent=E?fmt((E.rim1?E.rim1.total:0)+(E.rim2?E.rim2.total:0)):'–';
+  $('fVa').textContent=E&&E.rimv?fmt(E.rimv.fromAds)+' from ads · '+fmt(E.rimia?E.rimia.total:0)+' inside Facebook / Instagram app':'';}
  $('kPpv').textContent=d.visits?(d.views/d.visits).toFixed(1):'–';
  const B=d.byHour||d.byDay;$('chartT').textContent=d.byHour?'Visits by hour (Dubai time)':'Page views per day';
  const max=Math.max(1,...B.map(x=>x.views));

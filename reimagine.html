@@ -97,7 +97,7 @@
 .fine{font-size:13px;color:var(--mute);max-width:1100px;margin:16px auto 0;padding:0 4px}
 @media(max-width:820px){.styles{grid-template-columns:repeat(2,minmax(0,1fr))}.step{grid-template-columns:1fr}.step .n{display:none}}
 </style>
-<script src="/pixel.js?v=1" async></script>
+<script src="/pixel.js?v=2" async></script>
 </head>
 <body>
 
@@ -236,7 +236,7 @@ var until=function(){return parseInt(LS('rim_until'))||0};
 var used=function(){return until()>Date.now()?(parseInt(LS('rim_used'))||0):0};
 var setUsed=function(n,u){if(u)LS('rim_until',String(u));else if(until()<=Date.now())LS('rim_until',String(Date.now()+DAY));LS('rim_used',String(n))};
 var ticket=function(){return (parseInt(LS('rim_pass_t'))||0)+DAY>Date.now()?LS('rim_pass'):null};
-var ev=function(t){try{window.rdEvent&&rdEvent(t)}catch(e){}};
+var ev=function(t){try{if(window.rdEvent)return rdEvent(t);if(LS('rd_owner')==='1')return;var ad=/[?&](utm_source=meta\b|fbclid=)/.test(location.search)?'&ad=1':'';navigator.sendBeacon('/api/event?t='+t+ad)}catch(e){}};
 function againAt(){var d=new Date(until());return d.toLocaleString('en-GB',{weekday:'short',hour:'numeric',minute:'2-digit',hour12:true}).replace(',','')}
 function doneMsg(){msg('You\u2019ve used both designs. You can try re imagine again on <b>'+againAt()+'</b>. Our designers can take it from here.')}
 var lead=function(){try{return JSON.parse(LS('rim_lead')||'null')}catch(e){return null}};
@@ -272,7 +272,8 @@ async function load(file){
     photoURL=URL.createObjectURL(await new Promise(function(ok){c2.toBlob(ok,'image/jpeg',.88)}));
     $('thumbImg').src=photoURL;show('thumb',1);
     $('goBtn').disabled=false;$('goHint').textContent='Takes about 15 seconds';
-  }catch(e){photo=null;msg('We could not read that photo. Please try a JPG or PNG photo, or take a new one with your camera.')}
+    ev('rimp');
+  }catch(e){photo=null;ev('rimx');msg('We could not read that photo. Please try a JPG or PNG photo, or take a new one with your camera.')}
 }
 $('cam').addEventListener('change',function(e){load(e.target.files[0])});
 $('up').addEventListener('change',function(e){load(e.target.files[0])});
@@ -289,7 +290,7 @@ async function go(){
   if(!photo||busy)return;
   if(style==='own'&&!brief()){$('brief').classList.add('need');scrollTo('brief');$('brief').focus();msg('Please write your idea first, or pick one of the styles.');return}
   if(!gate())return;
-  busy=true;msg('');show('cb',0);show('ver',0);
+  busy=true;msg('');show('cb',0);show('ver',0);ev('rimg');
   show('wait',1);$('goBtn').disabled=true;scrollTo('wait');
   var t0=Date.now(),ti=0,bar=$('waitBar');bar.style.width='0';$('waitTxt').textContent=tips[0];
   var timer=setInterval(function(){var p=Math.min(94,(Date.now()-t0)/160);bar.style.width=p+'%';if(p>ti*15+14&&ti<tips.length-1){ti++;$('waitTxt').textContent=tips[ti]}},400);
@@ -305,7 +306,7 @@ async function go(){
       else msg('Our AI designer is very busy right now. Please try again later, or <a href="'+waLink('Hi Re Design, I tried re imagine and would like design ideas for my room. I\u2019ll send a photo.')+'" target="_blank" rel="noopener">send your photo to our designer on WhatsApp</a>.');
       throw 0}
     if(r.status===403){setUsed(1);show('ver',1);scrollTo('ver');throw 0}
-    if(!r.ok){var j2=await r.json().catch(function(){return{}});msg(j2.message||'Something went wrong. Please try again in a minute.');throw 0}
+    if(!r.ok){ev('rimx');var j2=await r.json().catch(function(){return{}});msg(j2.message||'Something went wrong. Please try again in a minute.');throw 0}
     afterBlob=await r.blob();if(afterURL)URL.revokeObjectURL(afterURL);afterURL=URL.createObjectURL(afterBlob);
     $('after').src=afterURL;$('before').src=photoURL;$('cmp').style.aspectRatio=String(aspect);
     $('cmp').style.setProperty('--x','50%');$('cmp').querySelector('input').value=50;
@@ -317,7 +318,7 @@ async function go(){
     if(used()>=2){humanLinks();show('human',1)}
     setTimeout(function(){$('res').scrollIntoView({behavior:'smooth',block:'start'})},60);
     try{window.fbq&&fbq('trackCustom','ReImagine',{style:style,room:room,n:used()})}catch(e){}
-  }catch(e){if(e!==0)msg('We could not reach the design service. Please check your connection and try again.')}
+  }catch(e){if(e!==0){ev('rimx');msg('We could not reach the design service. Please check your connection and try again.')}}
   clearInterval(timer);show('wait',0);$('goBtn').disabled=false;busy=false;
 }
 $('goBtn').addEventListener('click',go);
@@ -417,6 +418,9 @@ $('vForm').addEventListener('submit',async function(e){e.preventDefault();
 $('humWa').addEventListener('click',function(){ev('rimwa')});
 $('humMail').addEventListener('click',function(){ev('rimct')});
 document.querySelector('#human a[href^="tel:"]').addEventListener('click',function(){ev('rimct')});
+/* admin funnel: count a real view (not Facebook's background preload) and whether it opened inside the Facebook / Instagram app */
+(function(){var done=false;function seen(){if(done||document.visibilityState!=='visible'||document.prerendering)return;done=true;ev('rimv');if(/FBAN|FBAV|FB_IAB|FBIOS|Instagram/i.test(navigator.userAgent))ev('rimia')}
+ seen();document.addEventListener('visibilitychange',seen);document.addEventListener('prerenderingchange',seen)})();
 if(/[?&]cam=1/.test(location.search))setTimeout(function(){try{$('cam').click()}catch(e){}},300);
 if(used()>=2){humanLinks();show('human',1);doneMsg()}
 })();
