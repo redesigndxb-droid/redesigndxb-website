@@ -3,6 +3,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* hero slides */
 const slides=[['Living','living','Double-height living room with floor-to-ceiling glazing, travertine and oak'],['Workplace','office','Open-plan office with timber-slat ceiling, green wall and Dubai skyline views'],['Kitchen','kitchen','Kitchen with marble waterfall island, walnut tall units and brass pendants'],['Retail','retail','Boutique with arched walnut shelving and a curved travertine display counter'],['Hospitality','lobby','Hotel lobby with travertine reception desk, walnut slats and crystal chandelier'],['Bedroom','bedroom','Master bedroom with walnut panelled headboard wall and garden view']];
+if($('#slides')){
 $('#slides').innerHTML=slides.map(([n,k,alt],i)=>`<div class="slide${i?'':' on'}"><img src="img/hero-${k}.jpg" alt="${alt}" ${i?'loading="lazy"':'fetchpriority="high"'}></div>`).join('');
 $('#stages').innerHTML=slides.map(([n],i)=>`<button type="button" data-i="${i}" class="${i?'':'on'}"><i></i>${n}</button>`).join('');
 let cur=0,timer;const sl=[...document.querySelectorAll('.slide')],sb=[...document.querySelectorAll('#stages button')];
@@ -10,6 +11,11 @@ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function go(i){cur=(i+sl.length)%sl.length;sl.forEach((s,k)=>s.classList.toggle('on',k===cur));sb.forEach((b,k)=>{b.classList.remove('on','done');void b.offsetWidth;if(k<cur)b.classList.add('done');if(k===cur)b.classList.add('on')});$('#count').textContent=`0${cur+1} / 0${sl.length}`;clearTimeout(timer);if(!reduce)timer=setTimeout(()=>go(cur+1),6000)}
 $('#stages').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
 go(0);
+}
+/* hero video: phone or desktop version, keep playing on loop, still image if it cannot play */
+{const v=$('#hvid');if(v){const m=matchMedia('(max-width:700px)').matches;
+ v.poster='img/hero-poster'+(m?'-m':'')+'.jpg';
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){v.src='img/hero'+(m?'-m':'')+'.mp4';v.muted=true;const p=v.play();if(p&&p.catch)p.catch(()=>{})}}}
 
 /* ticker + areas */
 const areas=['Palm Jumeirah','Emirates Hills','Downtown Dubai','Dubai Hills Estate','Arabian Ranches','Jumeirah','Business Bay','Dubai Marina','JVC','Al Barari','Meydan','DIFC'];
