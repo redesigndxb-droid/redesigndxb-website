@@ -51,6 +51,22 @@ main{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 60px}
 .list .m{grid-column:1/-1;height:4px;background:#f0ebe3;border-radius:2px;overflow:hidden}
 .list .m i{display:block;height:100%;background:var(--bar2)}
 .empty{color:var(--mute);font-size:14px;padding:10px 0}
+.adk{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.adk div{border:1px solid var(--line);padding:12px 14px;background:var(--bg)}
+.adk small{display:block;color:var(--mute);font-size:12.5px;font-weight:600}
+.adk b{display:block;font:300 26px/1.15 Saira,sans-serif;margin-top:4px;font-variant-numeric:tabular-nums}
+.adt{width:100%;border-collapse:collapse;font-size:13.5px}
+.adt th{text-align:right;font-weight:600;color:var(--mute);font-size:12px;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.adt th:first-child,.adt td:first-child{text-align:left}
+.adt td{text-align:right;padding:9px 8px;border-bottom:1px solid #f0ebe3;font-variant-numeric:tabular-nums;white-space:nowrap}
+.adt td:first-child{white-space:normal;min-width:220px}
+.adt tr.c td{background:var(--bg);font-weight:600}
+.adt tr.a td:first-child{padding-left:22px;color:#4a4541}
+.adt .sub{display:block;font-weight:400;color:var(--mute);font-size:12px;margin-top:2px}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;margin-right:6px;vertical-align:1px;letter-spacing:.02em}
+.pill.on{background:#e3f3e6;color:#1f7a35}.pill.off{background:#eee9e1;color:#7a736b}.pill.warn{background:#fbe9e7;color:#a5301f}
+.adwrap{overflow-x:auto}
+@media(max-width:820px){.adk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .links{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
 .links a{display:block;text-decoration:none;border:1px solid var(--line);padding:14px 16px;background:var(--bg);border-radius:2px}
 .links a:hover{border-color:var(--red)}
@@ -107,6 +123,11 @@ main{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 60px}
       <div class="kpi"><small>WhatsApp</small><b id="rWa">–</b><span>Tapped WhatsApp after designs</span></div>
       <div class="kpi"><small>Call / email</small><b id="rCt">–</b><span>Tapped call or email after designs</span></div>
     </div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px" id="adsCard"><h2>Meta ads (Instagram &amp; Facebook)</h2>
+    <p class="hint" style="margin:-8px 0 14px" id="adsSub">Loading ad numbers…</p>
+    <div id="adsBody"></div>
   </div>
 
   <div class="card"><h2>Page views per day</h2><div class="chart" id="chart"></div><div class="axis" id="axis"></div></div>
@@ -173,8 +194,36 @@ async function load(days){
  let cn;try{cn=new Intl.DisplayNames(['en'],{type:'region'})}catch(e){}
  list('countries',d.countries,n=>{try{return /^[A-Z]{2}$/.test(n)&&cn?cn.of(n):n}catch(e){return n}});list('devices',d.devices,n=>n.charAt(0).toUpperCase()+n.slice(1));list('browsers',d.browsers);
 }
-$('rng').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...$('rng').children].forEach(x=>x.setAttribute('aria-pressed',x===b));load(+b.dataset.d)});
-load(7);
+/* Meta ads: live numbers from Meta, refreshed every 2 minutes while this page is open */
+let adDays=7;
+const aed=n=>'AED '+(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const STATUS={ACTIVE:['on','Running'],PAUSED:['off','Paused'],CAMPAIGN_PAUSED:['off','Paused'],ADSET_PAUSED:['off','Paused'],ARCHIVED:['off','Archived'],DELETED:['off','Deleted'],DISAPPROVED:['warn','Rejected'],PENDING_REVIEW:['off','In review'],WITH_ISSUES:['warn','Has issues'],IN_PROCESS:['off','Processing'],PREAPPROVED:['off','Approved']};
+const pill=s=>{const x=STATUS[s]||['off',(s||'').toLowerCase().replace(/_/g,' ')];return `<span class="pill ${x[0]}">${esc(x[1])}</span>`};
+const row=(cls,name,sub,m)=>`<tr class="${cls}"><td>${name}${sub?`<span class="sub">${sub}</span>`:''}</td>`+(m?`<td>${aed(m.spend)}</td><td>${fmt(m.reach)}</td><td>${fmt(m.impressions)}</td><td>${fmt(m.clicks)}</td><td>${m.ctr.toFixed(2)}%</td><td>${fmt(m.visits)}</td><td>${m.costPerVisit==null?'–':aed(m.costPerVisit)}</td>`:`<td colspan="7" style="color:var(--mute)">No results in this period</td>`)+`</tr>`;
+async function loadAds(days){
+ adDays=days;let d;
+ try{const r=await fetch('/admin/api/ads?days='+days,{cache:'no-store'});d=await r.json();
+  if(!r.ok){$('adsSub').textContent=d.error==='setup'?'Almost ready: the Meta ads key still needs to be added to the website settings (META_TOKEN). Numbers will appear once it is in place.':(d.error==='meta'?'Meta said: '+d.message:(d.message||d.error||'Could not load ad numbers.'));$('adsBody').innerHTML='';return}
+ }catch(e){$('adsSub').textContent='Could not reach Meta. Trying again in 2 minutes.';return}
+ const t=d.total;
+ $('adsSub').textContent=`${days===1?'Today':'Last '+days+' days'} · live from Meta, refreshes every 2 minutes · updated ${new Date(d.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}. Meta can take 15 to 30 minutes to count the newest views.`;
+ let h=`<div class="adk"><div><small>Spent</small><b>${aed(t.spend)}</b></div><div><small>People reached</small><b>${fmt(t.reach)}</b></div><div><small>Views</small><b>${fmt(t.impressions)}</b></div><div><small>Link clicks</small><b>${fmt(t.clicks)}</b></div><div><small>Website visits</small><b>${fmt(t.visits)}</b></div><div><small>Cost per visit</small><b>${t.costPerVisit==null?'–':aed(t.costPerVisit)}</b></div></div>`;
+ if(!d.campaigns.length)h+='<p class="empty">No ads running or with results in this period.</p>';
+ else{
+  h+='<div class="adwrap"><table class="adt"><thead><tr><th>Campaign / ad</th><th>Spent</th><th>Reach</th><th>Views</th><th>Clicks</th><th>Click rate</th><th>Visits</th><th>Cost / visit</th></tr></thead><tbody>';
+  d.campaigns.forEach(c=>{
+   const bits=[];if(c.dailyBudget)bits.push(aed(c.dailyBudget)+' a day');if(c.stop)bits.push('ends '+new Date(c.stop).toLocaleString([], {day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}));
+   h+=row('c',pill(c.status)+esc(c.name),bits.join(' · '),c.m);
+   c.ads.forEach(a=>{h+=row('a',pill(a.status)+esc(a.name),'',a.m)});
+  });
+  h+='</tbody></table></div>';
+ }
+ $('adsBody').innerHTML=h;
+}
+setInterval(()=>{if(!document.hidden)loadAds(adDays)},120000);
+
+$('rng').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...$('rng').children].forEach(x=>x.setAttribute('aria-pressed',x===b));load(+b.dataset.d);loadAds(+b.dataset.d)});
+load(7);loadAds(7);
 }
 </script>
 </body>
