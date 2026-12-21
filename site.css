@@ -52,6 +52,9 @@ p{margin:0}a{color:inherit}
 .hero .txt{position:absolute;z-index:2;left:max(5vw,18px);right:max(5vw,18px);bottom:clamp(110px,16vh,170px);max-width:780px}
 .hero h1{font-size:clamp(40px,6.4vw,86px);font-weight:300;line-height:1.02}
 .hero h1 em{color:#fff;font-weight:300;border-bottom:3px solid var(--red)}
+.hero h1.rot{display:grid}
+.hero h1.rot>span{grid-area:1/1;align-self:end;opacity:0;transform:translateY(16px);transition:opacity 1s ease,transform 1s ease}
+.hero h1.rot>span.on{opacity:1;transform:none}
 .hero p{font-size:18px;opacity:.85;max-width:52ch;margin:24px 0 32px}
 .hero .ctas{display:flex;flex-wrap:wrap;gap:12px}
 .hero .ctas .btn:not(.solid):hover{background:#fff;color:#1c1a19}
