@@ -39,15 +39,24 @@ export async function onRequestGet({ request, env }) {
   if (!user) return json({ error: 'Not signed in' }, 401);
   if (!env.CF_API_TOKEN) return json({ error: 'setup', message: 'Analytics key not added yet.' }, 503);
 
-  const days = Math.min(Math.max(parseInt(new URL(request.url).searchParams.get('days')) || 7, 1), 90);
-  const to = new Date();
-  const from = new Date(to.getTime() - days * 864e5);
+  const qs = new URL(request.url).searchParams;
+  const half = ['am', 'pm'].includes(qs.get('half')) ? qs.get('half') : null;   // today in Dubai: 12am-12pm or 12pm-12am
+  const days = half ? 1 : Math.min(Math.max(parseInt(qs.get('days')) || 7, 1), 90);
+  let to = new Date();
+  let from = new Date(to.getTime() - days * 864e5);
+  if (half) {
+    const midnight = Date.parse(new Date(Date.now() + 4 * 36e5).toISOString().slice(0, 10) + 'T00:00:00+04:00');
+    from = new Date(midnight + (half === 'pm' ? 12 * 36e5 : 0));
+    to = new Date(Math.min(Date.now(), from.getTime() + 12 * 36e5));
+    if (to <= from) to = new Date(from.getTime() + 1000);
+  }
+  const hourly = days === 1;
   const f = `{siteTag: $s, datetime_geq: $from, datetime_leq: $to}`;
   const grp = (alias, dim, n, order = 'count_DESC') =>
     `${alias}: rumPageloadEventsAdaptiveGroups(limit: ${n}, filter: ${f}, orderBy: [${order}]) { count sum { visits } dimensions { ${dim} } }`;
   const query = `query($a: string!, $s: string!, $from: Time!, $to: Time!) { viewer { accounts(filter: {accountTag: $a}) {
     total: rumPageloadEventsAdaptiveGroups(limit: 1, filter: ${f}) { count sum { visits } }
-    ${grp('days', 'date', 100, 'date_ASC')}
+    ${hourly ? grp('hours', 'datetimeHour', 48, 'datetimeHour_ASC') : grp('days', 'date', 100, 'date_ASC')}
     ${grp('pages', 'requestPath', 50)}
     ${grp('countries', 'countryName', 10)}
     ${grp('refs', 'refererHost', 40)}
@@ -97,9 +106,19 @@ export async function onRequestGet({ request, env }) {
     events,
     returning,
     social,
-    user: user.email, days,
+    user: user.email, days, half,
     views: t.count, visits: t.sum.visits,
     byDay: map(a.days, 'date'),
+    // visits per hour, Dubai time (for 24 hours and the 12-hour views)
+    byHour: hourly ? (() => {
+      const got = {}; (a.hours || []).forEach(x => { got[Date.parse(x.dimensions.datetimeHour)] = x; });
+      const out = [];
+      for (let t = Math.floor(from.getTime() / 36e5) * 36e5; t <= to.getTime(); t += 36e5) {
+        const h = new Date(t + 4 * 36e5).getUTCHours(), x = got[t];
+        out.push({ name: (h % 12 || 12) + (h < 12 ? 'am' : 'pm'), views: x ? x.count : 0, visits: x ? x.sum.visits : 0 });
+      }
+      return out;
+    })() : null,
     pages: map(a.pages, 'requestPath'),
     countries: map(a.countries, 'countryName'),
     refs: map(a.refs, 'refererHost'),
