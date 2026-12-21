@@ -14,8 +14,8 @@ go(0);
 }
 /* hero video: phone or desktop version, keep playing on loop, still image if it cannot play */
 {const v=$('#hvid');if(v){const m=matchMedia('(max-width:700px)').matches;
- v.poster='img/hero-poster'+(m?'-m':'')+'.jpg';
- if(!matchMedia('(prefers-reduced-motion:reduce)').matches){v.src='img/hero'+(m?'-m':'')+'.mp4';v.muted=true;const p=v.play();if(p&&p.catch)p.catch(()=>{})}}}
+ v.poster='img/hero-poster'+(m?'-m':'')+'.jpg?v=2';
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){v.src='img/hero'+(m?'-m':'')+'.mp4?v=2';v.muted=true;const p=v.play();if(p&&p.catch)p.catch(()=>{})}}}
 
 /* ticker + areas */
 const areas=['Palm Jumeirah','Emirates Hills','Downtown Dubai','Dubai Hills Estate','Arabian Ranches','Jumeirah','Business Bay','Dubai Marina','JVC','Al Barari','Meydan','DIFC'];
