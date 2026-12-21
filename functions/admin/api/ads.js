@@ -7,7 +7,6 @@ const AD_ACCOUNT = '1431128565761839';
 const TEAM = 'https://holy-king-3ae1.cloudflareaccess.com';
 const AUD = '8d8a754cca7e8cad972f31e3048565ffb8c4a39c268c18c0555553b9e10f108d';
 const OWNER = 'redesigndxb@gmail.com';
-const PRESET = { 1: 'today', 7: 'last_7d', 30: 'last_30d', 90: 'last_90d' };
 
 const json = (d, s = 200) => new Response(JSON.stringify(d), {
   status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }
@@ -51,8 +50,10 @@ export async function onRequestGet({ request, env }) {
   if (!env.META_TOKEN) return json({ error: 'setup' }, 503);
 
   const V = env.META_API_VERSION || 'v26.0';
-  const days = +new URL(request.url).searchParams.get('days') || 7;
-  const preset = PRESET[days] || 'last_7d';
+  const days = Math.min(90, Math.max(1, +new URL(request.url).searchParams.get('days') || 7));
+  // Meta's own presets (last_7d etc.) leave out today, so use a date range that ends today (Dubai time)
+  const day = n => new Date(Date.now() + 4 * 36e5 - n * 864e5).toISOString().slice(0, 10);
+  const range = 'time_range=' + encodeURIComponent(JSON.stringify({ since: day(days - 1), until: day(0) }));
   const base = `https://graph.facebook.com/${V}/act_${AD_ACCOUNT}`;
   const tok = 'access_token=' + encodeURIComponent(env.META_TOKEN);
   const F = 'campaign_id,campaign_name,ad_id,ad_name,spend,impressions,reach,inline_link_clicks,actions';
@@ -68,9 +69,9 @@ export async function onRequestGet({ request, env }) {
     const [camps, ads, campIns, adIns, total] = await Promise.all([
       get(`${base}/campaigns?fields=name,effective_status,daily_budget,lifetime_budget,start_time,stop_time&limit=50&${tok}`),
       get(`${base}/ads?fields=name,effective_status,campaign_id&limit=200&${tok}`),
-      get(`${base}/insights?level=campaign&date_preset=${preset}&fields=${F}&limit=200&${tok}`),
-      get(`${base}/insights?level=ad&date_preset=${preset}&fields=${F}&limit=500&${tok}`),
-      get(`${base}/insights?date_preset=${preset}&fields=spend,impressions,reach,inline_link_clicks,actions&${tok}`)
+      get(`${base}/insights?level=campaign&${range}&fields=${F}&limit=200&${tok}`),
+      get(`${base}/insights?level=ad&${range}&fields=${F}&limit=500&${tok}`),
+      get(`${base}/insights?${range}&fields=spend,impressions,reach,inline_link_clicks,actions&${tok}`)
     ]);
     const cIns = Object.fromEntries((campIns.data || []).map(r => [r.campaign_id, metrics(r)]));
     const aIns = Object.fromEntries((adIns.data || []).map(r => [r.ad_id, metrics(r)]));
@@ -85,7 +86,7 @@ export async function onRequestGet({ request, env }) {
       // show campaigns that are running or had results in this period
       .filter(c => c.status === 'ACTIVE' || c.m)
       .sort((a, b) => (b.status === 'ACTIVE') - (a.status === 'ACTIVE') || (b.m ? b.m.spend : 0) - (a.m ? a.m.spend : 0));
-    return json({ days, preset, currency: 'AED', total: total.data && total.data[0] ? metrics(total.data[0]) : metrics({}), campaigns, at: new Date().toISOString() });
+    return json({ days, since: day(days - 1), until: day(0), currency: 'AED', total: total.data && total.data[0] ? metrics(total.data[0]) : metrics({}), campaigns, at: new Date().toISOString() });
   } catch (e) {
     return json({ error: 'meta', message: String(e.message || e).slice(0, 300) }, 502);
   }
