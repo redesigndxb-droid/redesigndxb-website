@@ -28,3 +28,5 @@ document.addEventListener('click',function(e){
   if(/wa\.me|whatsapp\.com/i.test(h))rdTrack('Contact',{content_name:'WhatsApp click'});
   else if(/^tel:/i.test(h))rdTrack('Contact',{content_name:'Phone click'});
 },true);
+/* time on site, pages opened and gallery photos viewed, for the admin page (see /engage.js) */
+(function(){try{var s=document.createElement('script');s.src='/engage.js?v=1';s.async=true;(document.head||document.documentElement).appendChild(s)}catch(e){}})();
