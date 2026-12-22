@@ -161,7 +161,7 @@ const esc = s => String(s).replace(/&(?!(?:amp|lt|gt|quot|#x27);)/g, '&amp;').re
 const plain = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
 
 // Pages left out of the footer list (still live and shown in the "More services" cards).
-const FOOTER_HIDE = new Set(['kitchen-interior-design-dubai', 'tv-wall-design-dubai', 'exhibition-stand-design-dubai', 'event-design-dubai']);
+const FOOTER_HIDE = new Set(['kitchen-interior-design-dubai', 'tv-wall-design-dubai', 'exhibition-stand-design-dubai', 'event-design-dubai', 'party-decoration-dubai', 'theme-birthday-decoration-dubai']);
 
 function footerList() {
   return SERVICES.filter(([s]) => !FOOTER_HIDE.has(s)).map(([s, n]) => `<li><a href="/${s}">${n}</a></li>`).join('');
