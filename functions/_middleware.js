@@ -3,6 +3,8 @@
 // 2) Keeps the footer "Services" list and the "More services" cards on every page up to date from SERVICES below.
 // 3) Serves the service pages listed in PAGES below (pages not stored as .html files).
 
+import { needsOwnCookie, OWN_COOKIE } from './_own.js';
+
 const SITE = 'https://redesigndxb.com';
 
 // Every service page, in the order shown in the footer. To add a page: add it here (and in PAGES if it has no .html file) and in sitemap.xml.
@@ -284,7 +286,7 @@ document.getElementById('yr').textContent=new Date().getFullYear();
 `;
 }
 
-export async function onRequest({ request, next }) {
+export async function onRequest({ request, env, next }) {
   const path = new URL(request.url).pathname.replace(/\/+$/, '').replace(/^\//, '').replace(/\.html$/, '');
   let res;
   if (PAGES[path] && (request.method === 'GET' || request.method === 'HEAD')) {
@@ -293,9 +295,15 @@ export async function onRequest({ request, next }) {
     res = await next();
   }
   if (!(res.headers.get('content-type') || '').includes('text/html')) return res;
-  return new HTMLRewriter()
+  let own = false;
+  try { own = await needsOwnCookie(request, env); } catch (e) {}
+  const out = new HTMLRewriter()
     .on('head', { element(el) { el.prepend('<script src="/count.js"></script>', { html: true }); } })
     .on('div.fgrid > div:nth-child(3) > ul', { element(el) { el.setInnerContent(footerList(), { html: true }); } })
     .on('div.more-svc', { element(el) { el.setInnerContent(moreCards(path), { html: true }); } })
     .transform(res);
+  if (!own) return out;
+  const marked = new Response(out.body, out);   // the owner's own device: not counted
+  marked.headers.append('set-cookie', OWN_COOKIE);
+  return marked;
 }

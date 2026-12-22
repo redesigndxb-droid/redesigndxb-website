@@ -1,5 +1,7 @@
 // Decides whether this visit is counted in the admin visitor stats.
 // - Your own devices: opening redesigndxb.com/admin once on a phone or browser marks it as yours; it is never counted again.
+//   Other browsers on the same phone or computer and connection are marked too, by a cookie from functions/_middleware.js.
+// - Preview links (*.pages.dev) are never counted.
 // - Other people: only their first visit is counted (every page they open during that first visit).
 //   When they come back later, Cloudflare doesn't count them; instead one "returning visit" is sent to /api/return.
 // It works by blocking the Cloudflare Web Analytics beacon on visits that should not count.
@@ -7,7 +9,7 @@
   var count = true;
   try {
     var ls = window.localStorage, ss = window.sessionStorage;
-    if (/^\/admin/.test(location.pathname)) ls.setItem('rd_owner', '1');
+    if (/^\/admin/.test(location.pathname) || /\.pages\.dev$/.test(location.hostname) || /(^|;\s*)rd_owner=1/.test(document.cookie)) ls.setItem('rd_owner', '1');
     if (ls.getItem('rd_owner') === '1') {
       count = false;
     } else if (!ls.getItem('rd_seen')) {

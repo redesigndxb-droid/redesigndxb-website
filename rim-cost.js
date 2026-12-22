@@ -1,4 +1,4 @@
-/* re imagine: approximate cost card, shown straight after the AI design.
+/* re imagine: "Get the cost to build this" button under the AI design, and the approximate cost card it opens.
    Sizes and work items come from /api/room-cost (AI); prices come from the same rates as the instant estimate page. */
 (function(){
 var $=function(i){return document.getElementById(i)};
@@ -10,7 +10,7 @@ var STYLE_FIN={minimal:0,scandi:0,modern:1,japandi:1,industrial:1,own:1,luxury:2
 var AI_RANGE=.2,OK_RANGE=.1;   /* wider range while the size is only an AI guess */
 
 var css=document.createElement('style');css.textContent=
-'.rc{background:#1c1a19;color:#eee9e1;padding:clamp(20px,3vw,34px);margin-top:20px}'+
+'.rc{scroll-margin-top:96px;background:#1c1a19;color:#eee9e1;padding:clamp(20px,3vw,34px);margin-top:20px}'+
 '.rc [hidden],.rc[hidden]{display:none!important}.rc h3{font:300 clamp(24px,2.8vw,34px)/1.1 Saira,sans-serif;margin:0 0 6px;color:#fff}'+
 '.rc p{margin:0;color:#b9b1a7;font-size:15px}'+
 '.rc .big{font:300 clamp(32px,5vw,54px)/1.05 Saira,sans-serif;color:#fff;margin:14px 0 8px}'+
@@ -36,7 +36,9 @@ var css=document.createElement('style');css.textContent=
 '@media(max-width:820px){.rc .g{grid-template-columns:minmax(0,1fr)}}@media(prefers-reduced-motion:reduce){.rc .ld i{animation:none;width:100%}}';
 document.head.appendChild(css);
 
-var box=document.createElement('section');box.className='rc';box.id='rc';box.hidden=true;box.setAttribute('aria-label','Approximate cost');cmp.insertAdjacentElement('afterend',box);
+var box=document.createElement('section');box.className='rc';box.id='rc';box.hidden=true;box.setAttribute('aria-label','Approximate cost');var acts=document.querySelector('#res .acts');acts.insertAdjacentElement('afterend',box);
+var btn=document.createElement('button');btn.type='button';btn.id='costBtn';btn.className='btn';btn.textContent='Get the cost to build this';
+btn.style.cssText='background:var(--ink);border-color:var(--ink);color:var(--bg)';acts.insertBefore(btn,acts.children[1]||null);
 var S=null,run=0,summary='';
 var sel=function(g){var b=document.querySelector('#'+g+' [aria-pressed=true]');return b?b.dataset.v:''};
 var r1=function(n){return Math.round(n*10)/10};
@@ -92,10 +94,11 @@ function card(){
    '<div class="g"><div><h4>Room size in metres</h4><p>'+(S.ai?'Our AI estimated this from your photo'+(S.refs?', using: '+esc(S.refs):'')+'. Change it if you know the real size.':'We could not read the size from this photo. Please enter it here.')+'</p>'+
    dim('l','Length')+dim('w','Width')+dim('h','Wall height')+'<div class="areas" id="rcAreas"></div><button type="button" class="conf" id="rcOk"></button></div>'+
    '<div><h4>Finish level</h4><div class="fin" id="rcFin">'+FIN.map(function(f,i){return '<button type="button" data-f="'+i+'">'+f+'</button>'}).join('')+'</div><div id="rcWork"><h4>Work in this design</h4><div id="rcLines"></div></div></div></div>'+
-   '<p class="no"><b>Not included:</b> furniture, lighting and electrical, AC, plumbing changes, curtains, approvals and transport. This is not a quotation. We confirm the final price after a free site visit and measurement.</p>';
+   '<p class="no"><b>Not included:</b> furniture, lighting and electrical, AC, plumbing changes, curtains, approvals and transport. This is not a quotation. We confirm the final price after a free site visit and measurement.</p><button type="button" class="btn solid" id="rcCall" style="margin-top:20px">I like it, need a call back</button>';
   draw();
 }
 box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!S)return;
+  if(b.id==='rcCall'){$('cbBtn').click();return}
   if(b.dataset.d){var k=b.dataset.d;S[k]=Math.min(30,Math.max(1,r1((S[k]||3)+parseFloat(b.dataset.n))));$('rc_'+k).value=S[k];S.ok=true}
   else if(b.dataset.f)S.fin=+b.dataset.f;
   else if(b.id==='rcOk')S.ok=!S.ok;
@@ -105,7 +108,7 @@ box.addEventListener('input',function(e){var t=e.target;if(!S)return;
 box.addEventListener('change',function(e){var t=e.target;if(S&&t.dataset.k){var k=t.dataset.k;S.on[k]=t.checked;draw();var n=box.querySelector('[data-k="'+k+'"]');n&&n.focus()}});
 
 async function cost(){
-  var me=++run,room=sel('rooms'),style=sel('styles');S=null;summary='';
+  var me=++run,room=made.room,style=made.style;S=null;summary='';
   box.hidden=false;box.innerHTML='<h3>Working out your approximate cost\u2026</h3><p>Estimating the room size from your photo and pricing the work in this design.</p><div class="ld"><i></i></div>';
   try{
     var im=await Promise.all([small(before.src),small(after.src)]),fd=new FormData();
@@ -114,11 +117,22 @@ async function cost(){
     var j=await r.json();if(me!==run)return;
     var z=j.size||{};
     S={l:z.l?r1(z.l):0,w:z.w?r1(z.w):0,h:z.h?r1(z.h):0,refs:z.refs||'',ai:!!j.size,ok:false,items:j.items,scope:j.scope||{ceil:true,tv:false,wall:0,join:0},room:room,fin:STYLE_FIN[style]===undefined?1:STYLE_FIN[style],on:{}};
-    card();
-  }catch(e){if(me!==run)return;box.innerHTML='<h3>We could not work out the cost this time</h3><p>Use our <a href="/estimate" style="color:#fff">instant estimate</a>, or ask for a call back and we will price it for you.</p>'}
+    card();detail();
+  }catch(e){if(me!==run)return;detail();box.innerHTML='<h3>We could not work out the cost this time</h3><p>Use our <a href="/estimate" style="color:#fff">instant estimate</a>, or ask for a call back and we will price it for you.</p>'}
 }
 function fresh(){try{localStorage.removeItem('rim_used');localStorage.removeItem('rim_until')}catch(e){}}
-after.addEventListener('load',function(){cost();if(DEMO)fresh()});
+/* admin page: count each press once per design, and list what was shown. Your own devices are skipped */
+function beacon(t,data){try{if(localStorage.getItem('rd_owner')==='1')return;
+  var ad=sessionStorage.getItem('rd_ad')==='1'||/[?&](utm_source=meta\b|fbclid=)/.test(location.search)?'&ad=1':'';
+  navigator.sendBeacon('/api/event?t='+t+ad,data?JSON.stringify(data):undefined)}catch(e){}}
+var label=function(g){var b=document.querySelector('#'+g+' [data-v="'+sel(g)+'"]');return b?(b.querySelector('b')||b).textContent.replace(/[^\w ]/g,'').trim():''};
+function detail(){var ok=S&&S.l&&S.w&&S.h&&summary;
+  beacon('rimcd',{room:made.roomName,style:made.styleName,size:ok?r1(S.l)+' x '+r1(S.w)+' x '+r1(S.h)+' m':'',cost:ok?$('rcBig').textContent:''})}
+var see=function(){setTimeout(function(){box.scrollIntoView({behavior:'smooth',block:'start'})},60)};
+var asked=false,made={};
+btn.addEventListener('click',function(){if(!asked){asked=true;beacon('rimc');cost()}see()});
+/* a new design: close the old cost, the visitor asks again if they want it */
+after.addEventListener('load',function(){asked=false;made={room:sel('rooms'),style:sel('styles'),roomName:label('rooms'),styleName:label('styles')};run++;S=null;summary='';box.hidden=true;box.innerHTML='';if(DEMO)fresh()});
 
 var of=window.fetch;window.fetch=function(u,o){
   try{
