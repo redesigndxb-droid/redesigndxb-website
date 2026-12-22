@@ -216,7 +216,7 @@ function renderPage(slug, p) {
 
 <header class="nav solid" id="hdr"><div class="in">
   <a class="brand" href="/" aria-label="Re Design Interiors home"><img class="logo-r" src="/img/logo-red.svg" alt="re design interiors"><img class="logo-w" src="/img/logo-white.svg" alt="re design interiors"></a>
-  <nav id="nav"><a href="/#about">About</a><a href="/#services">Services</a><a href="/estimate">Instant estimate</a><a href="/#projects">Projects</a><a href="/#faq">FAQ</a><a href="#contact">Contact</a></nav>
+  <nav id="nav"><a href="/#about">About</a><a href="/#services">Services</a><a href="/estimate">Instant estimate</a><a href="/#projects">Projects</a><a href="#contact">Contact</a></nav>
   <a class="tel" href="tel:+971506588157">+971 50 658 8157</a>
   <a class="btn solid" href="#contact">Get a quote</a>
   <button class="menu" id="menu" aria-label="Open menu" aria-expanded="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
