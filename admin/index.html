@@ -157,21 +157,25 @@ main{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 60px}
 
   <div class="card" style="margin-bottom:12px"><h2>re imagine (AI room design)</h2>
     <p class="hint" style="margin:-8px 0 14px">Each phone or computer gets a 1st design free and a 2nd after giving their details, then waits 24 hours (colleagues on the same Wi-Fi each get their own). Your own visits are not counted.</p>
-    <div class="kpis" style="grid-template-columns:repeat(5,minmax(0,1fr));margin:0">
+    <div class="kpis" style="grid-template-columns:repeat(6,minmax(0,1fr));margin:0">
       <div class="kpi"><small>1st try</small><b id="r1">–</b><span>Visitors who made a free design</span></div>
       <div class="kpi"><small>2nd try</small><b id="r2">–</b><span>Gave details for a 2nd design</span></div>
+      <div class="kpi"><small>Cost requests</small><b id="rCo">–</b><span>Pressed “Get the cost to build this”</span></div>
       <div class="kpi"><small>Call backs</small><b id="rCb">–</b><span>Asked us to call them</span></div>
       <div class="kpi"><small>WhatsApp</small><b id="rWa">–</b><span>Tapped WhatsApp after designs</span></div>
       <div class="kpi"><small>Call / email</small><b id="rCt">–</b><span>Tapped call or email after designs</span></div>
     </div>
     <h3 style="font-size:15px;font-weight:600;margin:18px 0 10px">Where visitors stop</h3>
-    <div class="adk" style="grid-template-columns:repeat(5,minmax(0,1fr));margin:0">
+    <div class="adk" style="margin:0">
       <div><small>Opened the page</small><b id="fV">–</b><span class="hint" id="fVa" style="display:block;margin:4px 0 0"></span></div>
       <div><small>Added a photo</small><b id="fP">–</b></div>
       <div><small>Pressed re imagine</small><b id="fG">–</b></div>
       <div><small>Got a design</small><b id="fD">–</b></div>
+      <div><small>Asked for the cost</small><b id="fC">–</b></div>
       <div><small>Errors</small><b id="fX">–</b></div>
     </div>
+    <h3 style="font-size:15px;font-weight:600;margin:20px 0 8px">Latest cost requests</h3>
+    <div class="adwrap"><table class="adt" id="cTb"><thead><tr><th>When (Dubai)</th><th>Room</th><th>Style</th><th>Room size</th><th>Cost shown</th></tr></thead><tbody id="cRc"></tbody></table></div>
   </div>
 
   <div class="card" style="margin-bottom:12px" id="adsCard"><h2>Meta ads (Instagram &amp; Facebook)</h2>
@@ -228,9 +232,10 @@ async function load(days,half){
  $('kEst').textContent=fmt(d.pages.filter(p=>/^\/estimate/.test(p.name)).reduce((a,p)=>a+p.views,0));
  {const E=d.events,set=(k,id,lbl)=>{const e=E&&E[k];$(id).textContent=e?fmt(e.total):'–';$(id+'Ad').textContent=e?(e.total?fmt(e.fromAds)+' from ads · ':'')+lbl:lbl};
   set('est','eEst','Instant estimate submitted');set('wa','eWa','Tapped a WhatsApp button');set('call','eCall','Tapped a phone number');set('form','eForm','Enquiry form sent');
-  [['rim1','r1'],['rim2','r2'],['rimcb','rCb'],['rimwa','rWa'],['rimct','rCt'],['rimv','fV'],['rimp','fP'],['rimg','fG'],['rimx','fX']].forEach(function(x){const e=E&&E[x[0]];$(x[1]).textContent=e?fmt(e.total):'–'});
+  [['rim1','r1'],['rim2','r2'],['rimcb','rCb'],['rimwa','rWa'],['rimct','rCt'],['rimv','fV'],['rimp','fP'],['rimg','fG'],['rimx','fX'],['rimc','rCo'],['rimc','fC']].forEach(function(x){const e=E&&E[x[0]];$(x[1]).textContent=e?fmt(e.total):'–'});
   $('fD').textContent=E?fmt((E.rim1?E.rim1.total:0)+(E.rim2?E.rim2.total:0)):'–';
   $('fVa').textContent=E&&E.rimv?fmt(E.rimv.fromAds)+' from ads · '+fmt(E.rimia?E.rimia.total:0)+' inside Facebook / Instagram app':'';}
+ $('cRc').innerHTML=(d.costs||[]).length?d.costs.map(c=>`<tr><td style="min-width:0;white-space:nowrap">${new Date(c.st*1000).toLocaleString('en-GB',{timeZone:'Asia/Dubai',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true})}${c.ad?'<span class="sub">From an ad</span>':''}</td><td>${esc(c.room)}</td><td>${esc(c.style)}</td><td>${esc(c.size)||'–'}</td><td>${esc(c.cost)||'–'}</td></tr>`).join(''):'<tr><td colspan="5" style="color:var(--mute)">No cost requests in this period yet.</td></tr>';
  $('kPpv').textContent=d.visits?(d.views/d.visits).toFixed(1):'–';
  const B=d.byHour||d.byDay;$('chartT').textContent=d.byHour?'Visits by hour (Dubai time)':'Page views per day';
  const max=Math.max(1,...B.map(x=>x.views));
