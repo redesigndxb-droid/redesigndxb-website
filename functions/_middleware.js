@@ -4,6 +4,7 @@
 // 3) Serves the service pages listed in PAGES below (pages not stored as .html files).
 
 import { needsOwnCookie, OWN_COOKIE } from './_own.js';
+import { secure } from './_secure.js';
 
 const SITE = 'https://redesigndxb.com';
 
@@ -286,7 +287,12 @@ document.getElementById('yr').textContent=new Date().getFullYear();
 `;
 }
 
-export async function onRequest({ request, env, next }) {
+// 4) Adds the security headers from _secure.js to every answer.
+export async function onRequest(ctx) {
+  return secure(await page(ctx), new URL(ctx.request.url).pathname);
+}
+
+async function page({ request, env, next }) {
   const path = new URL(request.url).pathname.replace(/\/+$/, '').replace(/^\//, '').replace(/\.html$/, '');
   let res;
   if (PAGES[path] && (request.method === 'GET' || request.method === 'HEAD')) {

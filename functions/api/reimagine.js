@@ -90,6 +90,14 @@ export async function onRequestPost({ request, env }) {
     `Replace the finishes, flooring, wall treatments, furniture, lighting, curtains and decor so it looks finished, styled and ready to live in. ` +
     `Photorealistic professional interior photography, natural daylight, balanced exposure, high detail, no people, no text.`;
 
+  const bump = async (k, ttl) => env.STATS.put(k, String((parseInt(await env.STATS.get(k)) || 0) + 1), { expirationTtl: ttl });
+  // the paid AI use is counted before it runs, so many requests sent at once are much less likely to slip past the limits
+  if (env.STATS) {
+    const nw = net ? { n: net.n + 1, until: net.until } : { n: 1, until: now + WINDOW };
+    await Promise.all([bump(kAll, 60 * 60 * 24 * 3), bump(kMon, 60 * 60 * 24 * 40),
+      env.STATS.put(nKey, JSON.stringify(nw), { expiration: Math.floor(nw.until / 1000) + 60 })]);
+  }
+
   const fd = new FormData();
   fd.append('prompt', prompt);
   fd.append('input_image_0', img);
@@ -103,19 +111,16 @@ export async function onRequestPost({ request, env }) {
     bytes = await toBytes(out);
   } catch (e) {
     const msg = String(e && e.message || e);
-    if (/neuron|quota|limit|429|capacity/i.test(msg)) return json({ error: 'limit', scope: 'site', detail: msg.slice(0, 200) }, 429);
+    if (/neuron|quota|limit|429|capacity/i.test(msg)) return json({ error: 'limit', scope: 'site' }, 429);
     return json({ error: 'ai', message: 'The design could not be created this time. Please try again in a minute.' }, 502);
   }
 
   if (env.STATS) {
-    const bump = async (k, ttl) => env.STATS.put(k, String((parseInt(await env.STATS.get(k)) || 0) + 1), { expirationTtl: ttl });
     // the 24-hour window starts at the visitor's 1st design and is not extended by the 2nd
     const w = { n: mine + 1, until: mine ? until : now + WINDOW };
     const exp = Math.floor(w.until / 1000) + 60;
-    const jobs = [bump(kAll, 60 * 60 * 24 * 3), bump(kMon, 60 * 60 * 24 * 40), bump('ev:ai:' + d, 60 * 60 * 24 * 400)];
+    const jobs = [bump('ev:ai:' + d, 60 * 60 * 24 * 400)];
     jobs.push(env.STATS.put(wKey, JSON.stringify(w), { expiration: exp }));
-    const nw = net ? { n: net.n + 1, until: net.until } : { n: 1, until: now + WINDOW };
-    jobs.push(env.STATS.put(nKey, JSON.stringify(nw), { expiration: Math.floor(nw.until / 1000) + 60 }));
     if (!own) jobs.push(bump('ev:' + (mine ? 'rim2' : 'rim1') + ':' + d, 60 * 60 * 24 * 400));
     await Promise.all(jobs);
     return new Response(bytes, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'no-store', 'x-rim-until': String(w.until), 'access-control-expose-headers': 'x-rim-until' } });
