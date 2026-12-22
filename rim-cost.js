@@ -46,7 +46,7 @@ var money=function(n){return Math.max(500,Math.round(n/500)*500).toLocaleString(
 var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})};
 
 async function small(src){
-  var i=new Image();i.src=src;await i.decode();
+  var i=new Image();await new Promise(function(ok,no){i.onload=ok;i.onerror=no;i.src=src});   /* not decode(): it stalls when the page is in the background */
   var s=Math.min(1,1024/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');
   c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);
   return new Promise(function(ok){c.toBlob(ok,'image/jpeg',.85)});
@@ -113,12 +113,13 @@ async function cost(){
   try{
     var im=await Promise.all([small(before.src),small(after.src)]),fd=new FormData();
     fd.append('before',im[0],'before.jpg');fd.append('after',im[1],'after.jpg');fd.append('room',room);
-    var r=await fetch('/api/room-cost',{method:'POST',body:fd});if(!r.ok)throw 0;
+    var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},40000);
+    var r=await fetch('/api/room-cost',{method:'POST',body:fd,signal:ac.signal});clearTimeout(tm);if(!r.ok)throw 0;
     var j=await r.json();if(me!==run)return;
     var z=j.size||{};
     S={l:z.l?r1(z.l):0,w:z.w?r1(z.w):0,h:z.h?r1(z.h):0,refs:z.refs||'',ai:!!j.size,ok:false,items:j.items,scope:j.scope||{ceil:true,tv:false,wall:0,join:0},room:room,fin:STYLE_FIN[style]===undefined?1:STYLE_FIN[style],on:{}};
     card();detail();
-  }catch(e){if(me!==run)return;detail();box.innerHTML='<h3>We could not work out the cost this time</h3><p>Use our <a href="/estimate" style="color:#fff">instant estimate</a>, or ask for a call back and we will price it for you.</p>'}
+  }catch(e){if(me!==run)return;detail();asked=false;box.innerHTML='<h3>We could not work out the cost this time</h3><p>Press "Get the cost to build this" to try again, use our <a href="/estimate" style="color:#fff">instant estimate</a>, or ask for a call back and we will price it for you.</p>'}
 }
 function fresh(){try{localStorage.removeItem('rim_used');localStorage.removeItem('rim_until')}catch(e){}}
 /* admin page: count each press once per design, and list what was shown. Your own devices are skipped */
@@ -129,10 +130,10 @@ var label=function(g){var b=document.querySelector('#'+g+' [data-v="'+sel(g)+'"]
 function detail(){var ok=S&&S.l&&S.w&&S.h&&summary;
   beacon('rimcd',{room:made.roomName,style:made.styleName,size:ok?r1(S.l)+' x '+r1(S.w)+' x '+r1(S.h)+' m':'',cost:ok?$('rcBig').textContent:''})}
 var see=function(){setTimeout(function(){box.scrollIntoView({behavior:'smooth',block:'start'})},60)};
-var asked=false,made={};
-btn.addEventListener('click',function(){if(!asked){asked=true;beacon('rimc');cost()}see()});
+var asked=false,counted=false,made={};
+btn.addEventListener('click',function(){if(!asked){asked=true;if(!counted){counted=true;beacon('rimc')}cost()}see()});
 /* a new design: close the old cost, the visitor asks again if they want it */
-after.addEventListener('load',function(){asked=false;made={room:sel('rooms'),style:sel('styles'),roomName:label('rooms'),styleName:label('styles')};run++;S=null;summary='';box.hidden=true;box.innerHTML='';if(DEMO)fresh()});
+after.addEventListener('load',function(){asked=counted=false;made={room:sel('rooms'),style:sel('styles'),roomName:label('rooms'),styleName:label('styles')};run++;S=null;summary='';box.hidden=true;box.innerHTML='';if(DEMO)fresh()});
 
 var of=window.fetch;window.fetch=function(u,o){
   try{

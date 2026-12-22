@@ -31,18 +31,25 @@ function parse(out) {
   return JSON.parse(m[0]);
 }
 
-async function ask(env, prompt, url) {
-  let err;
-  for (const model of MODELS) {
-    try {
-      const out = await env.AI.run(model, {
-        messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url } }] }],
-        max_tokens: 1200, temperature: 0
-      });
-      return parse(out);
-    } catch (e) { err = e; }
-  }
-  throw err;
+// asks the first model; if it fails, or has not answered in 6 seconds, asks the second too and takes whichever answers first
+async function ask(env, prompt, url, times) {
+  const t0 = Date.now();
+  const one = async model => {
+    const out = await env.AI.run(model, {
+      messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url } }] }],
+      max_tokens: 1200, temperature: 0
+    });
+    const v = parse(out);
+    times.push(model.split('/').pop().slice(0, 12) + ';dur=' + (Date.now() - t0));
+    return v;
+  };
+  const first = one(MODELS[0]);
+  const second = new Promise((ok, no) => {
+    let on = false, go = () => { if (!on) { on = true; one(MODELS[1]).then(ok, no); } };
+    const timer = setTimeout(go, 6000);
+    first.then(() => clearTimeout(timer), () => { clearTimeout(timer); go(); });
+  });
+  return Promise.any([first, second]);
 }
 
 async function rates({ request, env }) {
@@ -91,7 +98,8 @@ export async function onRequestPost(ctx) {
 
   const room = ROOMS[form.get('room')] || 'room';
   const [u1, u2] = await Promise.all([dataUrl(before), dataUrl(after)]);
-  const [m, s] = await Promise.allSettled([ask(env, measurePrompt(room), u1), ask(env, scopePrompt(room), u2)]);
+  const times = [];
+  const [m, s] = await Promise.allSettled([ask(env, measurePrompt(room), u1, times), ask(env, scopePrompt(room), u2, times)]);
 
   let size = null, scope = null;
   if (m.status === 'fulfilled' && m.value.is_room !== false) {
@@ -102,5 +110,7 @@ export async function onRequestPost(ctx) {
     const v = s.value;
     scope = { ceil: v.false_ceiling === true, tv: v.tv_wall === true, wall: num(v.panelled_wall_width_m, 0, 20) || 0, join: num(v.wardrobe_width_m, 0, 12) || 0 };
   }
-  return json({ items, size, scope });
+  const res = json({ items, size, scope });
+  res.headers.set('server-timing', times.join(', '));   // how long each AI model took
+  return res;
 }
