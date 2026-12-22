@@ -11,7 +11,7 @@ var AI_RANGE=.2,OK_RANGE=.1;   /* wider range while the size is only an AI guess
 
 var css=document.createElement('style');css.textContent=
 '.rc{background:#1c1a19;color:#eee9e1;padding:clamp(20px,3vw,34px);margin-top:20px}'+
-'.rc[hidden]{display:none}.rc h3{font:300 clamp(24px,2.8vw,34px)/1.1 Saira,sans-serif;margin:0 0 6px;color:#fff}'+
+'.rc [hidden],.rc[hidden]{display:none!important}.rc h3{font:300 clamp(24px,2.8vw,34px)/1.1 Saira,sans-serif;margin:0 0 6px;color:#fff}'+
 '.rc p{margin:0;color:#b9b1a7;font-size:15px}'+
 '.rc .big{font:300 clamp(32px,5vw,54px)/1.05 Saira,sans-serif;color:#fff;margin:14px 0 8px}'+
 '.rc .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px 44px;margin-top:26px}'+
@@ -23,7 +23,7 @@ var css=document.createElement('style');css.textContent=
 '.rc .areas{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px;color:#cfc8c0}'+
 '.rc .conf{margin-top:14px;min-height:44px;padding:0 18px;border:1px solid #eee9e1;background:none;color:#fff;font:600 14px Manrope,sans-serif;cursor:pointer;border-radius:2px}'+
 '.rc .conf[aria-pressed=true]{background:#eee9e1;color:#1c1a19}'+
-'.rc .fin{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}'+
+'.rc .fin{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}'+
 '.rc .fin button{min-height:44px;padding:0 16px;border:1px solid #57504a;background:none;color:#eee9e1;font:500 14px Manrope,sans-serif;cursor:pointer;border-radius:2px}'+
 '.rc .fin button[aria-pressed=true]{background:#ba3430;border-color:#ba3430;color:#fff}'+
 '.rc .ln{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #35312d;font-size:15px;cursor:pointer;min-height:44px}'+
@@ -53,7 +53,7 @@ async function small(src){
 /* what the chosen design needs, using the sizes on screen */
 function lines(){
   var l=S.l,w=S.w,h=S.h,floor=l*w,walls=2*(l+w)*h,sc=S.scope,R=S.items,out=[];
-  var add=function(k,q,note,on){if(R[k])out.push({k:k,name:R[k].name,unit:R[k].unit,q:q,note:note,on:S.on[k]!==undefined?S.on[k]:on,amt:q*R[k].rate[S.fin]})};
+  var add=function(k,q,note,on){if(R[k])out.push({k:k,name:R[k].name,q:q,note:note,on:S.on[k]!==undefined?S.on[k]:on,amt:q*R[k].rate[S.fin]})};
   var panel=Math.min(sc.wall,2*(l+w))*h,join=Math.min(sc.join,l+w)*Math.min(h,2.7);
   if(S.room==='bathroom'){
     add('bath',1,'Tiles, sanitaryware and fittings',true);
@@ -73,15 +73,16 @@ function lines(){
 }
 
 function draw(){
-  if(!S.l||!S.w||!S.h){$('rcBig').textContent='Add your room size';$('rcNote').textContent='Enter the length, width and wall height to see your cost.';$('rcLines').innerHTML='';$('rcAreas').textContent='';summary='';return}
+  var has=S.l&&S.w&&S.h;
+  [].forEach.call($('rcFin').children,function(b,i){b.setAttribute('aria-pressed',i===S.fin)});
+  $('rcOk').hidden=!has;$('rcOk').setAttribute('aria-pressed',S.ok);$('rcOk').textContent=S.ok?'\u2713 Size confirmed':'This size is right';
+  $('rcWork').hidden=!has;
+  if(!has){$('rcBig').textContent='Add your room size';$('rcNote').textContent='Enter the length, width and wall height to see your cost.';$('rcLines').innerHTML='';$('rcAreas').textContent='';summary='';return}
   var L=lines(),sum=L.reduce(function(a,x){return a+(x.on?x.amt:0)},0),rg=S.ok?OK_RANGE:AI_RANGE;
   $('rcBig').textContent=sum?'AED '+money(sum*(1-rg))+' \u2013 '+money(sum*(1+rg)):'AED 0';
   $('rcNote').textContent=S.ok?'Approximate cost, excluding VAT, using the room size you confirmed.':'Approximate cost, excluding VAT. Check the room size below for a closer price.';
-  var floor=S.l*S.w;
-  $('rcAreas').innerHTML='<span>Floor <b>'+r1(floor)+' sq m</b></span><span>Walls <b>'+r1(2*(S.l+S.w)*S.h)+' sq m</b></span>';
-  $('rcLines').innerHTML=L.map(function(x){return '<label class="ln'+(x.on?'':' off')+'"><input type="checkbox" data-k="'+x.k+'"'+(x.on?' checked':'')+'><span>'+esc(x.name)+'<small>'+esc(x.note)+'</small></span><span>AED '+Math.round(x.amt/50)*50+'</span></label>'}).join('').replace(/AED (\d+)/g,function(_,n){return 'AED '+(+n).toLocaleString('en-US')});
-  [].forEach.call($('rcFin').children,function(b,i){b.setAttribute('aria-pressed',i===S.fin)});
-  $('rcOk').setAttribute('aria-pressed',S.ok);$('rcOk').textContent=S.ok?'\u2713 Size confirmed':'This size is right';
+  $('rcAreas').innerHTML='<span>Floor <b>'+r1(S.l*S.w)+' sq m</b></span><span>Walls <b>'+r1(2*(S.l+S.w)*S.h)+' sq m</b></span>';
+  $('rcLines').innerHTML=L.map(function(x){return '<label class="ln'+(x.on?'':' off')+'"><input type="checkbox" data-k="'+x.k+'"'+(x.on?' checked':'')+'><span>'+esc(x.name)+'<small>'+esc(x.note)+'</small></span><span>AED '+(Math.round(x.amt/50)*50).toLocaleString('en-US')+'</span></label>'}).join('');
   summary=$('rcBig').textContent+' (excl. VAT) | '+r1(S.l)+' x '+r1(S.w)+' m, height '+r1(S.h)+' m ('+(S.ok?'confirmed by customer':'AI guess')+') | '+FIN[S.fin]+' | '+L.filter(function(x){return x.on}).map(function(x){return x.name+': '+x.note}).join('; ');
 }
 
@@ -90,14 +91,14 @@ function card(){
   box.innerHTML='<div aria-live="polite"><h3>Approximate cost to build this</h3><div class="big" id="rcBig"></div><p id="rcNote"></p></div>'+
    '<div class="g"><div><h4>Room size in metres</h4><p>'+(S.ai?'Our AI estimated this from your photo'+(S.refs?', using: '+esc(S.refs):'')+'. Change it if you know the real size.':'We could not read the size from this photo. Please enter it here.')+'</p>'+
    dim('l','Length')+dim('w','Width')+dim('h','Wall height')+'<div class="areas" id="rcAreas"></div><button type="button" class="conf" id="rcOk"></button></div>'+
-   '<div><h4>Finish level</h4><div class="fin" id="rcFin">'+FIN.map(function(f,i){return '<button type="button" data-f="'+i+'">'+f+'</button>'}).join('')+'</div><h4>Work in this design</h4><div id="rcLines"></div></div></div>'+
+   '<div><h4>Finish level</h4><div class="fin" id="rcFin">'+FIN.map(function(f,i){return '<button type="button" data-f="'+i+'">'+f+'</button>'}).join('')+'</div><div id="rcWork"><h4>Work in this design</h4><div id="rcLines"></div></div></div></div>'+
    '<p class="no"><b>Not included:</b> furniture, lighting and electrical, AC, plumbing changes, curtains, approvals and transport. This is not a quotation. We confirm the final price after a free site visit and measurement.</p>';
   draw();
 }
 box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!S)return;
   if(b.dataset.d){var k=b.dataset.d;S[k]=Math.min(30,Math.max(1,r1((S[k]||3)+parseFloat(b.dataset.n))));$('rc_'+k).value=S[k];S.ok=true}
   else if(b.dataset.f)S.fin=+b.dataset.f;
-  else if(b.id==='rcOk'){if(S.l&&S.w&&S.h)S.ok=!S.ok}
+  else if(b.id==='rcOk')S.ok=!S.ok;
   draw()});
 box.addEventListener('input',function(e){var t=e.target;if(!S)return;
   if(t.id&&t.id.indexOf('rc_')===0){var v=parseFloat(t.value);S[t.id.slice(3)]=v>=1&&v<=30?v:0;S.ok=true;draw()}});
@@ -116,20 +117,25 @@ async function cost(){
     card();
   }catch(e){if(me!==run)return;box.innerHTML='<h3>We could not work out the cost this time</h3><p>Use our <a href="/estimate" style="color:#fff">instant estimate</a>, or ask for a call back and we will price it for you.</p>'}
 }
-after.addEventListener('load',function(){if(!after.src)return;cost();if(DEMO)try{localStorage.removeItem('rim_used');localStorage.removeItem('rim_until')}catch(e){}});
+function fresh(){try{localStorage.removeItem('rim_used');localStorage.removeItem('rim_until')}catch(e){}}
+after.addEventListener('load',function(){cost();if(DEMO)fresh()});
 
-/* add the estimate to the call back email */
 var of=window.fetch;window.fetch=function(u,o){
-  try{if(summary&&String(u).indexOf('formsubmit.co')>-1&&o&&o.body){
-    if(o.body instanceof FormData)o.body.append('approximate_cost',summary);
-    else if(typeof o.body==='string'){var d=JSON.parse(o.body);d.approximate_cost=summary;o.body=JSON.stringify(d)}}}catch(e){}
+  try{
+    /* add the estimate to the call back email */
+    if(summary&&String(u).indexOf('formsubmit.co')>-1&&o&&o.body){
+      if(o.body instanceof FormData)o.body.append('approximate_cost',summary);
+      else if(typeof o.body==='string'){var d=JSON.parse(o.body);d.approximate_cost=summary;o.body=JSON.stringify(d)}}
+    /* preview link only: every try counts as a new visitor, and is left out of the visitor stats */
+    if(DEMO&&u==='/api/reimagine'){o.body.set('dev','demo'+Math.random().toString(36).slice(2,12));o.body.set('own','1')}
+  }catch(e){}
   return of.apply(this,arguments)};
 
-/* preview link only: no daily limit, and a sample room to try */
+/* preview link only: a sample room to try */
 if(DEMO){
-  try{localStorage.removeItem('rim_used');localStorage.removeItem('rim_until')}catch(e){}
-  var up=$('up'),b=document.createElement('button');b.type='button';b.className='btn';b.id='sampleRoom';b.textContent='Use a sample room';
+  fresh();
+  var up=$('up'),b=document.createElement('button');b.type='button';b.className='btn';b.id='sampleRoom';b.textContent='Use a sample office';
   document.querySelector('.pick').appendChild(b);
-  b.addEventListener('click',async function(){var bl=await (await fetch('/img/ba-before.jpg')).blob(),dt=new DataTransfer();dt.items.add(new File([bl],'room.jpg',{type:'image/jpeg'}));up.files=dt.files;up.dispatchEvent(new Event('change'))});
+  b.addEventListener('click',async function(){var bl=await (await fetch('/img/14.jpg')).blob(),dt=new DataTransfer();dt.items.add(new File([bl],'room.jpg',{type:'image/jpeg'}));document.querySelector('#rooms [data-v=office]').click();up.files=dt.files;up.dispatchEvent(new Event('change'))});
 }
 })();
