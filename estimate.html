@@ -393,12 +393,12 @@ async function send(){
 }
 
 /* ===== Downloadable estimate on the Re Design letterhead ===== */
-const loadJS=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+const loadJS=(src,hash)=>new Promise((ok,no)=>{const s=document.createElement('script');if(hash){s.integrity=hash;s.crossOrigin='anonymous'}s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 const safe=s=>String(s).replace(/[^\x20-\x7E -ÿ–—‘’“”•…]/g,'?');
 const n2=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const nq=v=>(Math.round(v*10)/10).toLocaleString('en-US');
 async function makePdf(){
- if(!window.PDFLib)await loadJS('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js');
+ if(!window.PDFLib)await loadJS('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js','sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI');
  const {PDFDocument,StandardFonts,rgb}=PDFLib;
  const lr=await fetch('letterhead.pdf');if(!lr.ok||!/pdf/i.test(lr.headers.get('content-type')||''))throw new Error('letterhead missing');const tpl=await PDFDocument.load(await lr.arrayBuffer());
  const doc=await PDFDocument.create();
