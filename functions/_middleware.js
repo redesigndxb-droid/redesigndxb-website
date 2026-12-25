@@ -6,6 +6,7 @@
 
 import { needsOwnCookie, OWN_COOKIE } from './_own.js';
 import { secure } from './_secure.js';
+import { isAutomated } from './_auto.js';
 
 const SITE = 'https://redesigndxb.com';
 const SNOW = true;
@@ -312,7 +313,7 @@ async function page({ request, env, next }) {
       .on('body', { element(el) { el.append('<script src="/snow.js?v=20261225a" defer></script>', { html: true }); } });
   }
   const out = rw
-    .on('head', { element(el) { el.prepend('<script src="/count.js"></script>', { html: true }); } })
+    .on('head', { element(el) { el.prepend((isAutomated(request) ? '<script>window.rdAuto=1</script>' : '') + '<script src="/count.js"></script>', { html: true }); } })
     .on('div.fgrid > div:nth-child(3) > ul', { element(el) { el.setInnerContent(footerList(), { html: true }); } })
     .on('div.more-svc', { element(el) { el.setInnerContent(moreCards(path), { html: true }); } })
     .transform(res);
