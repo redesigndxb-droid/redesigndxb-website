@@ -308,7 +308,7 @@ async function page({ request, env, next }) {
   try { own = await needsOwnCookie(request, env); } catch (e) {}
   const rw = new HTMLRewriter();
   if (SNOW && Date.now() < SNOW_ENDS && ['', 'index', 'reimagine'].includes(path)) {
-    rw.on('script[src^="site.js"]', { element(el) { el.setAttribute('src', 'site.js?v=20261225a'); } })
+    rw.on('script[src^="site.js"]', { element(el) { el.setAttribute('src', 'site.js?v=20261225b'); } })
       .on('body', { element(el) { el.append('<script src="/snow.js?v=20261225a" defer></script>', { html: true }); } });
   }
   const out = rw
