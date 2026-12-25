@@ -59,7 +59,28 @@ $('#cards').innerHTML=svc.map(([t,d,k],i)=>`<a class="scard" href="${SL[k]}"><di
 /* recent work: one gallery of all photos */
 const work=Array.from({length:33},(_,i)=>'work-'+String(i+1).padStart(2,'0'));
 const WALT={22:'Office reception with herringbone floor and glass partitions',23:'Office entrance with timber wall panelling and cove lighting',24:'Manager office with leather chairs and display shelving',25:'Office corridor with glass offices and timber slat wall',26:'Frosted glass office partitions and meeting room',27:'Office reception desk with fluted panelling and waiting area',28:'Office reception with timber feature wall and glass partition',29:'Mall kiosk with custom curved counter',30:'Property exhibition stand in a shopping mall',31:'Exhibition stand with timber frame, lounge and screens',32:'Sales gallery with scale model display table',33:'Sales centre with model tables and city view'};
-$('#pgrid').innerHTML=work.map((k,i)=>`<button type="button" class="wtile${i===0?' big':''}" data-i="${i}" aria-label="View photo ${i+1} of ${work.length}"><img src="img/${k}${i===0?'':'-s'}.jpg" alt="${(WALT[i+1]||'Re Design Interiors project photo '+(i+1))+' – Re Design Interiors, Dubai'}" loading="lazy"></button>`).join('');
+/* three copies of the strip, so it can run round without an end; only the middle one is read out or tabbed to */
+$('#pgrid').innerHTML=[0,1,2].map(c=>work.map((k,i)=>`<button type="button" class="wtile" data-i="${i}" ${c===1?`aria-label="View photo ${i+1} of ${work.length}"`:'tabindex="-1" aria-hidden="true"'}><img src="img/${k}-s.jpg" alt="${(WALT[i+1]||'Re Design Interiors project photo '+(i+1))+' – Re Design Interiors, Dubai'}" loading="lazy" draggable="false"></button>`).join('')).join('');
+/* gallery strip: 3 across, drifts slowly right to left, arrows move one screen of photos */
+{const g=$('#pgrid'),n=work.length,still=matchMedia('(prefers-reduced-motion:reduce)').matches,SPEED=28; // SPEED = pixels per second
+ let pos=0,goal=null,wait=0,hover=false,touch=false,seen=false,last=0,focus=false;
+ const step=()=>g.children[1].offsetLeft-g.children[0].offsetLeft,loop=()=>step()*n;
+ const wrap=()=>{const L=loop();if(!L)return;let d=0;if(pos>=2*L)d=-L;else if(pos<L*.5)d=L;if(d){pos+=d;if(goal!==null)goal+=d}};
+ const home=()=>{pos=loop();goal=null;g.scrollLeft=pos};home();
+ let w=g.clientWidth;addEventListener('resize',()=>{if(g.clientWidth!==w){w=g.clientWidth;home()}});
+ const move=d=>{const s=step(),per=Math.max(1,Math.round(g.clientWidth/s));pos=g.scrollLeft;wrap();goal=Math.round((goal===null?pos:goal)/s+d*per)*s;wait=performance.now()+6000;if(still){pos=goal;goal=null;wrap();g.scrollLeft=pos}};
+ $('#pgP').onclick=()=>move(-1);$('#pgN').onclick=()=>move(1);
+ g.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hover=true});g.addEventListener('pointerleave',()=>{hover=false});
+ g.addEventListener('focusin',e=>{focus=e.target.matches(':focus-visible')});g.addEventListener('focusout',()=>{focus=false});
+ g.addEventListener('touchstart',()=>{touch=true;goal=null},{passive:true});
+ for(const e of['touchend','touchcancel'])g.addEventListener(e,()=>{touch=false;wait=performance.now()+3000},{passive:true});
+ g.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){goal=null;wait=performance.now()+3000}},{passive:true});
+ const tick=t=>{if(!seen)return;requestAnimationFrame(tick);const dt=Math.min(.05,(t-last)/1000);last=t;
+  if(goal!==null){pos+=(goal-pos)*(1-Math.exp(-dt*6));if(Math.abs(goal-pos)<.6){pos=goal;goal=null}wrap();g.scrollLeft=pos;return}
+  if(still||hover||touch||focus||t<wait||$('#lb').open){pos=g.scrollLeft;return}
+  if(Math.abs(g.scrollLeft-pos)>2)pos=g.scrollLeft;pos+=SPEED*dt;wrap();g.scrollLeft=pos};
+ new IntersectionObserver(([e])=>{const was=seen;seen=e.isIntersecting;if(seen&&!was){last=performance.now();requestAnimationFrame(tick)}}).observe(g);
+}
 
 /* gallery */
 const lbx=$('#lb');let gi=0;
