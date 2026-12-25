@@ -1,6 +1,6 @@
 /* Winter snow. scene() = falling snow over a dark area that settles on its headline and buttons.
    ledge() = a fluffy layer resting on the top edge of a section, photo, card or button.
-   Used on the homepage and /reimagine. Switches itself off after SNOW_ENDS (Dubai time). To remove it sooner, delete the snow.js line from both pages. */
+   Used on the homepage and /reimagine. Switches itself off after SNOW_ENDS (Dubai time). Loaded by functions/_middleware.js; to stop it sooner, set SNOW to false there. */
 if(Date.now()<Date.parse('2027-01-11T00:00:00+04:00')){ // SNOW_ENDS: last snowy day is 10 January 2027
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,R=Math.random;
 const HOLD=11000,GROW=7;            // ms each headline stays, seconds for snow to build
