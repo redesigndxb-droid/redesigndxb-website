@@ -142,13 +142,17 @@ p{margin:0}a{color:inherit}
 .filters{display:flex;flex-wrap:wrap;gap:8px}
 .filters button{min-height:44px;padding:0 18px;border:1px solid #47423e;background:none;color:#cfc8c0;font:500 14px Manrope,sans-serif;border-radius:2px;cursor:pointer}
 .filters button[aria-pressed=true]{background:#eee9e1;color:#1c1a19;border-color:#eee9e1}
-.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:34px;grid-auto-flow:dense}
+.pstrip{position:relative;margin-top:34px}
+.pgrid{--n:3;--g:14px;display:grid;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:calc((100% - (var(--n) - 1)*var(--g))/var(--n));gap:var(--g);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;position:relative}
+.pgrid::-webkit-scrollbar{display:none}
+.parr{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:52px;height:52px;border:0;border-radius:2px;background:var(--red);color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center;transition:background .25s}
+.parr:hover{background:#9a2a27}
+#pgP{left:12px}#pgN{right:12px}
 .wtile{position:relative;aspect-ratio:4/3;overflow:hidden;border:0;padding:0;margin:0;cursor:pointer;background:#2a2725;display:block;width:100%}
 .wtile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s,opacity .3s}
 .wtile:hover img{transform:scale(1.045)}
-.wtile.big{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
-@media(max-width:900px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
-@media(max-width:560px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.wtile.big{grid-row:auto;aspect-ratio:16/10}}
+@media(max-width:900px){.pgrid{--n:2;--g:10px}}
+@media(max-width:560px){.pgrid{--n:1}.parr{width:46px;height:46px}}
 .pcard .ph{aspect-ratio:4/3;position:relative;overflow:hidden;background:#2a2725}
 .pcard{cursor:pointer;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;display:flex;flex-direction:column;justify-content:flex-start;align-self:start;width:100%}
 .pcard .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s}
