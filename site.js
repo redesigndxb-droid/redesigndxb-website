@@ -13,7 +13,7 @@ $('#stages').addEventListener('click',e=>{const b=e.target.closest('button');if(
 go(0);
 }
 /* hero video: phone or desktop version, keep playing on loop, still image if it cannot play */
-{const h=document.querySelector('.hero h1.rot');if(h&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const s=[...h.children];let i=0;setInterval(()=>{if(document.hidden)return;s[i].classList.remove('on');s[i].setAttribute('aria-hidden','true');i=(i+1)%s.length;s[i].classList.add('on');s[i].removeAttribute('aria-hidden')},4200)}}
+{const h=document.querySelector('.hero h1.rot');if(h&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const s=[...h.children];let i=0;setInterval(()=>{if(document.hidden||window.rdSnow)return;s[i].classList.remove('on');s[i].setAttribute('aria-hidden','true');i=(i+1)%s.length;s[i].classList.add('on');s[i].removeAttribute('aria-hidden')},4200)}}
 {const v=$('#hvid');if(v){const m=matchMedia('(max-width:700px)').matches;
  v.poster='img/hero-poster'+(m?'-m':'')+'.jpg?v=2';
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){v.src='img/hero'+(m?'-m':'')+'.mp4?v=2';v.muted=true;const p=v.play();if(p&&p.catch)p.catch(()=>{})}}}

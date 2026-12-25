@@ -2,11 +2,14 @@
 // 1) Adds /count.js (visitor stats) to every page.
 // 2) Keeps the footer "Services" list and the "More services" cards on every page up to date from SERVICES below.
 // 3) Serves the service pages listed in PAGES below (pages not stored as .html files).
+// 4) Adds /snow.js (winter snow) to the homepage and /reimagine until 10 January 2027. To stop it sooner, set SNOW to false.
 
 import { needsOwnCookie, OWN_COOKIE } from './_own.js';
 import { secure } from './_secure.js';
 
 const SITE = 'https://redesigndxb.com';
+const SNOW = true;
+const SNOW_ENDS = Date.parse('2027-01-11T00:00:00+04:00');   // same date as in snow.js
 
 // Every service page, in the order shown in the footer. To add a page: add it here (and in PAGES if it has no .html file) and in sitemap.xml.
 const SERVICES = [
@@ -303,7 +306,12 @@ async function page({ request, env, next }) {
   if (!(res.headers.get('content-type') || '').includes('text/html')) return res;
   let own = false;
   try { own = await needsOwnCookie(request, env); } catch (e) {}
-  const out = new HTMLRewriter()
+  const rw = new HTMLRewriter();
+  if (SNOW && Date.now() < SNOW_ENDS && ['', 'index', 'reimagine'].includes(path)) {
+    rw.on('script[src^="site.js"]', { element(el) { el.setAttribute('src', 'site.js?v=20261225a'); } })
+      .on('body', { element(el) { el.append('<script src="/snow.js?v=20261225a" defer></script>', { html: true }); } });
+  }
+  const out = rw
     .on('head', { element(el) { el.prepend('<script src="/count.js"></script>', { html: true }); } })
     .on('div.fgrid > div:nth-child(3) > ul', { element(el) { el.setInnerContent(footerList(), { html: true }); } })
     .on('div.more-svc', { element(el) { el.setInnerContent(moreCards(path), { html: true }); } })
