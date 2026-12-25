@@ -60,13 +60,15 @@ $('#cards').innerHTML=svc.map(([t,d,k],i)=>`<a class="scard" href="${SL[k]}"><di
 const work=Array.from({length:33},(_,i)=>'work-'+String(i+1).padStart(2,'0'));
 const WALT={22:'Office reception with herringbone floor and glass partitions',23:'Office entrance with timber wall panelling and cove lighting',24:'Manager office with leather chairs and display shelving',25:'Office corridor with glass offices and timber slat wall',26:'Frosted glass office partitions and meeting room',27:'Office reception desk with fluted panelling and waiting area',28:'Office reception with timber feature wall and glass partition',29:'Mall kiosk with custom curved counter',30:'Property exhibition stand in a shopping mall',31:'Exhibition stand with timber frame, lounge and screens',32:'Sales gallery with scale model display table',33:'Sales centre with model tables and city view'};
 /* three copies of the strip, so it can run round without an end; only the middle one is read out or tabbed to */
-$('#pgrid').innerHTML=[0,1,2].map(c=>work.map((k,i)=>`<button type="button" class="wtile" data-i="${i}" ${c===1?`aria-label="View photo ${i+1} of ${work.length}"`:'tabindex="-1" aria-hidden="true"'}><img src="img/${k}-s.jpg" srcset="img/${k}-s.jpg 640w, img/${k}.jpg 1600w" sizes="(max-width:560px) 90vw, (max-width:900px) 45vw, 613px" alt="${(WALT[i+1]||'Re Design Interiors project photo '+(i+1))+' – Re Design Interiors, Dubai'}" loading="lazy" draggable="false"></button>`).join('')).join('');
-/* gallery strip: 2 across, drifts slowly right to left, arrows move one screen of photos */
-{const g=$('#pgrid'),n=work.length,still=matchMedia('(prefers-reduced-motion:reduce)').matches,SPEED=28; // SPEED = pixels per second
+/* two rows need an even number: with an odd count, a photo from the middle also fills the last space */
+const strip=work.map((k,i)=>i);if(strip.length%2)strip.push(strip.length>>1);
+$('#pgrid').innerHTML=[0,1,2].map(c=>strip.map((i,p)=>{const k=work[i];return `<button type="button" class="wtile" data-i="${i}" ${c===1&&p<work.length?`aria-label="View photo ${i+1} of ${work.length}"`:'tabindex="-1" aria-hidden="true"'}><img src="img/${k}-s.jpg" srcset="img/${k}-s.jpg 640w, img/${k}.jpg 1600w" sizes="(max-width:560px) 90vw, (max-width:900px) 45vw, 404px" alt="${(WALT[i+1]||'Re Design Interiors project photo '+(i+1))+' – Re Design Interiors, Dubai'}" loading="lazy" draggable="false"></button>`}).join('')).join('');
+/* gallery strip: 2 rows, 3 across, drifts slowly right to left, arrows move one screen of photos */
+{const g=$('#pgrid'),n=strip.length/2,still=matchMedia('(prefers-reduced-motion:reduce)').matches,SPEED=28; // SPEED = pixels per second
  const box=document.createElement('div');box.className='pstrip';g.before(box);box.append(g);
  box.insertAdjacentHTML('beforeend','<button type="button" class="parr" id="pgP" aria-label="Previous photos">&larr;</button><button type="button" class="parr" id="pgN" aria-label="More photos">&rarr;</button>');
  let pos=0,goal=null,wait=0,hover=false,touch=false,seen=false,last=0,focus=false;
- const step=()=>g.children[1].offsetLeft-g.children[0].offsetLeft,loop=()=>step()*n;
+ const step=()=>g.children[2].offsetLeft-g.children[0].offsetLeft,loop=()=>step()*n;
  const wrap=()=>{const L=loop();if(!L)return;let d=0;if(pos>=2*L)d=-L;else if(pos<L*.5)d=L;if(d){pos+=d;if(goal!==null)goal+=d}};
  const home=()=>{pos=loop();goal=null;g.scrollLeft=pos};home();
  let w=g.clientWidth;addEventListener('resize',()=>{if(g.clientWidth!==w){w=g.clientWidth;home()}});
