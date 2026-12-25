@@ -63,6 +63,8 @@ const WALT={22:'Office reception with herringbone floor and glass partitions',23
 $('#pgrid').innerHTML=[0,1,2].map(c=>work.map((k,i)=>`<button type="button" class="wtile" data-i="${i}" ${c===1?`aria-label="View photo ${i+1} of ${work.length}"`:'tabindex="-1" aria-hidden="true"'}><img src="img/${k}-s.jpg" alt="${(WALT[i+1]||'Re Design Interiors project photo '+(i+1))+' – Re Design Interiors, Dubai'}" loading="lazy" draggable="false"></button>`).join('')).join('');
 /* gallery strip: 3 across, drifts slowly right to left, arrows move one screen of photos */
 {const g=$('#pgrid'),n=work.length,still=matchMedia('(prefers-reduced-motion:reduce)').matches,SPEED=28; // SPEED = pixels per second
+ const box=document.createElement('div');box.className='pstrip';g.before(box);box.append(g);
+ box.insertAdjacentHTML('beforeend','<button type="button" class="parr" id="pgP" aria-label="Previous photos">&larr;</button><button type="button" class="parr" id="pgN" aria-label="More photos">&rarr;</button>');
  let pos=0,goal=null,wait=0,hover=false,touch=false,seen=false,last=0,focus=false;
  const step=()=>g.children[1].offsetLeft-g.children[0].offsetLeft,loop=()=>step()*n;
  const wrap=()=>{const L=loop();if(!L)return;let d=0;if(pos>=2*L)d=-L;else if(pos<L*.5)d=L;if(d){pos+=d;if(goal!==null)goal+=d}};
