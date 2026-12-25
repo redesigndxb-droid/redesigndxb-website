@@ -14,9 +14,19 @@ go(0);
 }
 /* hero video: phone or desktop version, keep playing on loop, still image if it cannot play */
 {const h=document.querySelector('.hero h1.rot');if(h&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const s=[...h.children];let i=0;setInterval(()=>{if(document.hidden||window.rdSnow)return;s[i].classList.remove('on');s[i].setAttribute('aria-hidden','true');i=(i+1)%s.length;s[i].classList.add('on');s[i].removeAttribute('aria-hidden')},4200)}}
-{const v=$('#hvid');if(v){const m=matchMedia('(max-width:700px)').matches;
+{const v=$('#hvid');if(v){const m=matchMedia('(max-width:700px)').matches,src='img/hero'+(m?'-m':'')+'.mp4?v=2';
  v.poster='img/hero-poster'+(m?'-m':'')+'.jpg?v=2';
- if(!matchMedia('(prefers-reduced-motion:reduce)').matches){v.src='img/hero'+(m?'-m':'')+'.mp4?v=2';v.muted=true;const p=v.play();if(p&&p.catch)p.catch(()=>{})}}}
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  const going=()=>!v.paused&&v.currentTime>0,play=()=>{v.muted=true;const p=v.play();if(p&&p.catch)p.catch(()=>{})};
+  v.defaultMuted=true;v.src=src;play();
+  // some phones will not stream it: load the whole file and try again
+  let tried=false;const whole=()=>{if(tried||going())return;tried=true;fetch(src).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{if(going())return;v.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));play()}).catch(()=>{})};
+  v.addEventListener('error',whole);setTimeout(whole,3500);
+  // battery saver blocks autoplay: show a photo, and start on the first touch
+  setTimeout(()=>{if(!going())v.poster='img/hero-retail.jpg'},5000);
+  for(const e of['touchend','click'])addEventListener(e,()=>{if(v.paused)play()},{passive:true});
+  for(const e of['pageshow','visibilitychange'])addEventListener(e,()=>{if(!document.hidden&&v.paused)play()},true);
+ }}}
 
 /* ticker + areas */
 const areas=['Palm Jumeirah','Emirates Hills','Downtown Dubai','Dubai Hills Estate','Arabian Ranches','Jumeirah','Business Bay','Dubai Marina','JVC','Al Barari','Meydan','DIFC'];
