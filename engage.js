@@ -7,6 +7,7 @@
   var ls, ss;
   try { ls = window.localStorage; ss = window.sessionStorage; } catch (e) { return; }
   try { if (/^\/admin/.test(location.pathname) || ls.getItem('rd_owner') === '1') return; } catch (e) { return; }
+  if (window.rdAuto || navigator.webdriver) return;          // automated browsers and test checks, not real visitors
   if (window.rdEngage) return;
   window.rdEngage = 1;
 
@@ -53,7 +54,10 @@
 
   /* active time, one second at a time */
   var input = Date.now(), since = 0;
-  var poke = function () { input = Date.now(); };
+  var poke = function (e) {
+    if (e && e.type === 'scroll' && e.target !== document) return;   // the gallery moves by itself: that is not the visitor
+    input = Date.now();
+  };
   ['scroll', 'mousemove', 'touchstart', 'keydown', 'click', 'wheel'].forEach(function (ev) {
     addEventListener(ev, poke, { passive: true, capture: true });
   });

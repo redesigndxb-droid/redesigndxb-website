@@ -2,13 +2,19 @@
 // Called by /engage.js (navigator.sendBeacon) a few times per visit; each call replaces the visit's summary.
 // Stored in the STATS KV namespace as key es:<Dubai date>:<visit id>, with the summary in the key's metadata
 // (so the admin page can read thousands of visits with a few list calls). Kept 400 days.
+import { isAutomated } from '../_auto.js';
 const clamp = (n, lo, hi) => Math.min(Math.max(Math.floor(Number(n) || 0), lo), hi);
+
+// Opening /api/engage shows whether this browser would be counted (for testing).
+export function onRequestGet({ request }) {
+  return new Response(JSON.stringify({ counted: !isAutomated(request) }), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+}
 
 export async function onRequestPost({ request, env }) {
   const done = new Response(null, { status: 204 });
   if (!env.STATS) return done;
   const ua = request.headers.get('user-agent') || '';
-  if (/bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit/i.test(ua)) return done;
+  if (isAutomated(request)) return done;
   let b;
   try {
     const txt = await request.text();

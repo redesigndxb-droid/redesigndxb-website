@@ -2,8 +2,10 @@
 // and re imagine call backs / WhatsApp / call-or-email taps (rim1 and rim2 designs are counted by /api/reimagine).
 // Called by /pixel.js (navigator.sendBeacon). Your own devices (opened /admin once) are not counted.
 // Stored in the STATS KV namespace per Dubai date: ev:<type>:<date>, plus ev:<type>_ad:<date> when the visit came from a Meta ad.
+import { isAutomated } from '../_auto.js';
 const TYPES = { est: 1, form: 1, wa: 1, call: 1, rimcb: 1, rimwa: 1, rimct: 1, rimv: 1, rimia: 1, rimp: 1, rimg: 1, rimx: 1, rimc: 1 };
 export async function onRequestPost({ request, env }) {
+  if (isAutomated(request)) return new Response(null, { status: 204 });
   const u = new URL(request.url);
   const t = u.searchParams.get('t');
   // re imagine: details of one cost request, for the "Latest cost requests" list (no name or number)
