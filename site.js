@@ -56,26 +56,29 @@ const SL={design:'/interior-design-dubai','3d':'/interior-design-dubai',turnkey:
 $('#cards').innerHTML=svc.map(([t,d,k],i)=>`<a class="scard" href="${SL[k]}"><div class="ic"><svg viewBox="0 0 48 48" aria-hidden="true">${ICON[k]}</svg><small>0${i+1}</small></div><div class="b"><h3>${t}</h3><p>${d}</p></div></a>`).join('');
 
 
-/* recent work: one gallery of all photos */
-const FIRST=[36,37,47,39,53,45,40,38,41,52,34,43,46,51,42,44,48,49,35,50]; // newest photos, in this order; then 1 to 33
-const nums=FIRST.concat(Array.from({length:33},(_,i)=>i+1));
-const work=nums.map(n=>'work-'+String(n).padStart(2,'0'));
-const WALT={22:'Office reception with herringbone floor and glass partitions',23:'Office entrance with timber wall panelling and cove lighting',24:'Manager office with leather chairs and display shelving',25:'Office corridor with glass offices and timber slat wall',26:'Frosted glass office partitions and meeting room',27:'Office reception desk with fluted panelling and waiting area',28:'Office reception with timber feature wall and glass partition',29:'Mall kiosk with custom curved counter',30:'Property exhibition stand in a shopping mall',31:'Exhibition stand with timber frame, lounge and screens',32:'Sales gallery with scale model display table',33:'Sales centre with model tables and city view',34:'Serviced apartment living room with corner sofa and layered curtains',35:'Office glass partition with frosted triangle pattern and timber floor',36:'Lighting showroom with chandeliers, open-cell ceiling and illuminated counters',37:'Exhibition stand with curved illuminated canopy',38:'Food exhibition stand with curved red fascia and ribbed reception counter',39:'Apartment kitchen in dark timber with white breakfast counter',40:'Pharmacy with oak wall panels, display shelving and rounded island',41:'Shipping company reception with white slatted desk and black pendants',42:'Retail shop with backlit white shelving and glass-top counters',43:'Country pavilion with angled timber columns and lounge',44:'Exhibition pavilion with glass display cabinets and timber fascia',45:'Travel agency with circular cove-lit ceiling and long service counter',46:'Office reception with angled white and orange desk',47:'Restaurant with cherry blossom mural and tan banquette seating',48:'Open-plan travel office with yellow feature wall and black glass',49:'Exhibition stand with curved canopy, reception counters and LED edge lighting',50:'Conference stage with branded backdrop, lectern and panel seating',51:'LED lighting showroom with display gondolas and illuminated wall',52:'Watch kiosk with glass showcases and blue LED base',53:'Event stage in reclaimed timber with skyline backdrop'};
-/* three copies of the strip, so it can run round without an end; only the middle one is read out or tabbed to */
-/* two rows need an even number: with an odd count, a photo from the middle also fills the last space */
-const strip=work.map((k,i)=>i);if(strip.length%2)strip.push(strip.length>>1);
-$('#pgrid').innerHTML=[0,1,2].map(c=>strip.map((i,p)=>{const k=work[i];return `<button type="button" class="wtile" data-i="${i}" ${c===1&&p<work.length?`aria-label="View photo ${i+1} of ${work.length}"`:'tabindex="-1" aria-hidden="true"'}><img src="img/${k}-s.jpg" srcset="img/${k}-s.jpg 640w, img/${k}.jpg 1600w" sizes="(max-width:560px) 90vw, (max-width:900px) 45vw, 404px" alt="${(WALT[nums[i]]||'Re Design Interiors project photo '+(i+1))+' – Re Design Interiors, Dubai'}" loading="lazy" draggable="false"></button>`}).join('')).join('');
-/* gallery strip: 2 rows, 3 across, drifts slowly right to left, arrows move one screen of photos */
-{const g=$('#pgrid'),n=strip.length/2,still=matchMedia('(prefers-reduced-motion:reduce)').matches,SPEED=28; // SPEED = pixels per second
- const box=document.createElement('div');box.className='pstrip';g.before(box);box.append(g);
- box.insertAdjacentHTML('beforeend','<button type="button" class="parr" id="pgP" aria-label="Previous photos">&larr;</button><button type="button" class="parr" id="pgN" aria-label="More photos">&rarr;</button>');
+/* recent work: photo descriptions */
+const WALT={22:'Office reception with herringbone floor and glass partitions',23:'Office entrance with timber wall panelling and cove lighting',24:'Manager office with leather chairs and display shelving',25:'Office corridor with glass offices and timber slat wall',26:'Frosted glass office partitions and meeting room',27:'Office reception desk with fluted panelling and waiting area',28:'Office reception with timber feature wall and glass partition',29:'Mall kiosk with custom curved counter',30:'Property exhibition stand in a shopping mall',31:'Exhibition stand with timber frame, lounge and screens',32:'Sales gallery with scale model display table',33:'Sales centre with model tables and city view',34:'Serviced apartment living room with corner sofa and layered curtains',35:'Office glass partition with frosted triangle pattern and timber floor',36:'Lighting showroom with chandeliers, open-cell ceiling and illuminated counters',37:'Exhibition stand with curved illuminated canopy',38:'Food exhibition stand with curved red fascia and ribbed reception counter',39:'Apartment kitchen in dark timber with white breakfast counter',40:'Pharmacy with oak wall panels, display shelving and rounded island',41:'Shipping company reception with white slatted desk and black pendants',42:'Retail shop with backlit white shelving and glass-top counters',43:'Country pavilion with angled timber columns and lounge',44:'Exhibition pavilion with glass display cabinets and timber fascia',45:'Travel agency with circular cove-lit ceiling and long service counter',46:'Office reception with angled white and orange desk',47:'Restaurant with cherry blossom mural and tan banquette seating',48:'Open-plan travel office with yellow feature wall and black glass',49:'Exhibition stand with curved canopy, reception counters and LED edge lighting',50:'Conference stage with branded backdrop, lectern and panel seating',51:'LED lighting showroom with display gondolas and illuminated wall',52:'Watch kiosk with glass showcases and blue LED base',53:'Event stage in reclaimed timber with skyline backdrop',54:'Food exhibition stand with tomato and leaf shaped display shelving',55:'Mall watch kiosk with stepped glass showcases and LED base',56:'Fashion brand display wall with lime green shelving',57:'Retail shop with backlit shelving, white counters and gold metal screen',58:'Outdoor night event with painted skyline stage, festoon lights and bean bags',59:'Exhibition stand with timber portal, glass meeting room and illuminated canopy',60:'Hotel bedroom with dark timber headboard and geometric wallpaper',61:'Pharmacy with curved white counter, backlit niches and black display wall'};
+/* gallery: two moving rows. To move a photo, move its number (img/work-NN.jpg) between the lists */
+const GAL=[
+ ['Events & Exhibitions',[54,58,38,53,43,59,49,31,50,44,12,37,30,5,52,55,7,29,10]],
+ ['Interiors',[47,39,45,60,46,41,36,34,57,40,51,56,35,42,48,61,1,2,3,4,6,8,9,11,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,32,33]]
+].map(([title,nums])=>({title,nums}));
+const file=n=>'img/work-'+String(n).padStart(2,'0'),alt=n=>WALT[n]||'Re Design Interiors project photo '+n;
+const lbx=$('#lb');let gi=0,cur=GAL[0];
+{const old=$('#pgrid'),still=matchMedia('(prefers-reduced-motion:reduce)').matches,SPEED=28; // SPEED = pixels per second
+GAL.forEach(G=>{
+ const n=G.nums.length,sec=document.createElement('div');sec.className='psec';
+ /* three copies of the row, so it can run round without an end; only the middle one is read out or tabbed to */
+ sec.innerHTML=`<h3>${esc(G.title)}</h3><div class="pstrip"><div class="pgrid">${[0,1,2].map(c=>G.nums.map((k,i)=>`<button type="button" class="wtile" data-i="${i}" ${c===1?`aria-label="${esc(G.title)}: view photo ${i+1} of ${n}"`:'tabindex="-1" aria-hidden="true"'}><img src="${file(k)}-s.jpg" srcset="${file(k)}-s.jpg 760w, ${file(k)}.jpg 1600w" sizes="(max-width:560px) 90vw, (max-width:900px) 45vw, 404px" alt="${esc(alt(k))} – Re Design Interiors, Dubai" loading="lazy" draggable="false"></button>`).join('')).join('')}</div><button type="button" class="parr prev" aria-label="Previous photos">&larr;</button><button type="button" class="parr next" aria-label="More photos">&rarr;</button></div>`;
+ old.before(sec);
+ const g=sec.querySelector('.pgrid');
  let pos=0,goal=null,wait=0,hover=false,touch=false,seen=false,last=0,focus=false;
- const step=()=>g.children[2].offsetLeft-g.children[0].offsetLeft,loop=()=>step()*n;
+ const step=()=>g.children[1].offsetLeft-g.children[0].offsetLeft,loop=()=>step()*n;
  const wrap=()=>{const L=loop();if(!L)return;let d=0;if(pos>=2*L)d=-L;else if(pos<L*.5)d=L;if(d){pos+=d;if(goal!==null)goal+=d}};
  const home=()=>{pos=loop();goal=null;g.scrollLeft=pos};home();
  let w=g.clientWidth;addEventListener('resize',()=>{if(g.clientWidth!==w){w=g.clientWidth;home()}});
  const move=d=>{const s=step(),per=Math.max(1,Math.round(g.clientWidth/s));pos=g.scrollLeft;wrap();goal=Math.round((goal===null?pos:goal)/s+d*per)*s;wait=performance.now()+6000;if(still){pos=goal;goal=null;wrap();g.scrollLeft=pos}};
- $('#pgP').onclick=()=>move(-1);$('#pgN').onclick=()=>move(1);
+ sec.querySelector('.prev').onclick=()=>move(-1);sec.querySelector('.next').onclick=()=>move(1);
  g.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hover=true});g.addEventListener('pointerleave',()=>{hover=false});
  g.addEventListener('focusin',e=>{focus=e.target.matches(':focus-visible')});g.addEventListener('focusout',()=>{focus=false});
  g.addEventListener('touchstart',()=>{touch=true;goal=null},{passive:true});
@@ -83,16 +86,15 @@ $('#pgrid').innerHTML=[0,1,2].map(c=>strip.map((i,p)=>{const k=work[i];return `<
  g.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){goal=null;wait=performance.now()+3000}},{passive:true});
  const tick=t=>{if(!seen)return;requestAnimationFrame(tick);const dt=Math.min(.05,(t-last)/1000);last=t;
   if(goal!==null){pos+=(goal-pos)*(1-Math.exp(-dt*6));if(Math.abs(goal-pos)<.6){pos=goal;goal=null}wrap();g.scrollLeft=pos;return}
-  if(still||hover||touch||focus||t<wait||$('#lb').open){pos=g.scrollLeft;return}
+  if(still||hover||touch||focus||t<wait||lbx.open){pos=g.scrollLeft;return}
   if(Math.abs(g.scrollLeft-pos)>2)pos=g.scrollLeft;pos+=SPEED*dt;wrap();g.scrollLeft=pos};
  new IntersectionObserver(([e])=>{const was=seen;seen=e.isIntersecting;if(seen&&!was){last=performance.now();requestAnimationFrame(tick)}}).observe(g);
-}
+ g.addEventListener('click',e=>{const c=e.target.closest('.wtile');if(!c)return;cur=G;gi=+c.dataset.i;$('#lbT').textContent=G.title;$('#lbTh').innerHTML=G.nums.map(k=>`<img src="${file(k)}-s.jpg" alt="" loading="lazy">`).join('');try{lbx.showModal()}catch{lbx.setAttribute('open','')}show()});
+});
+old.remove();}
 
-/* gallery */
-const lbx=$('#lb');let gi=0;
-function show(){gi=(gi+work.length)%work.length;$('#lbI').src=`img/${work[gi]}.jpg`;$('#lbI').alt='Project photo '+(gi+1);$('#lbC').textContent=`${gi+1} / ${work.length}`;[...$('#lbTh').children].forEach((t,k)=>t.classList.toggle('on',k===gi));const on=$('#lbTh').children[gi];on&&on.scrollIntoView({block:'nearest',inline:'center'})}
-$('#lbTh').innerHTML=work.map(k=>`<img src="img/${k}-s.jpg" alt="" loading="lazy">`).join('');
-$('#pgrid').addEventListener('click',e=>{const c=e.target.closest('.wtile');if(!c)return;gi=+c.dataset.i;$('#lbT').textContent='Recent work';show();try{lbx.showModal()}catch{lbx.setAttribute('open','')}});
+/* large view: shows the row the photo was opened from */
+function show(){const n=cur.nums.length;gi=(gi+n)%n;$('#lbI').src=file(cur.nums[gi])+'.jpg';$('#lbI').alt=alt(cur.nums[gi]);$('#lbC').textContent=`${gi+1} / ${n}`;[...$('#lbTh').children].forEach((t,k)=>t.classList.toggle('on',k===gi));const on=$('#lbTh').children[gi];on&&on.scrollIntoView({block:'nearest',inline:'center'})}
 $('#lbTh').addEventListener('click',e=>{const t=e.target.closest('img');if(t){gi=[...t.parentNode.children].indexOf(t);show()}});
 $('#lbP').onclick=()=>{gi--;show()};$('#lbN').onclick=()=>{gi++;show()};$('#lbX').onclick=()=>lbx.close();
 lbx.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){gi--;show()}if(e.key==='ArrowRight'){gi++;show()}});
