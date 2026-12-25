@@ -13,7 +13,7 @@ fbq('track','PageView');
 try{if(/[?&](utm_source=meta\b|fbclid=)/.test(location.search))sessionStorage.setItem('rd_ad','1')}catch(e){}
 /* counts actions for the admin page (redesigndxb.com/admin); your own devices are skipped */
 window.rdEvent=function(t){try{
-  if(localStorage.getItem('rd_owner')==='1')return;
+  if(window.rdAuto||localStorage.getItem('rd_owner')==='1')return;
   var ad=sessionStorage.getItem('rd_ad')==='1'?'&ad=1':'';
   navigator.sendBeacon('/api/event?t='+t+ad);
 }catch(e){}};
@@ -31,4 +31,4 @@ document.addEventListener('click',function(e){
   else if(/^tel:/i.test(h))rdTrack('Contact',{content_name:'Phone click'});
 },true);
 /* time on site, pages opened and gallery photos viewed, for the admin page (see /engage.js) */
-(function(){try{var s=document.createElement('script');s.src='/engage.js?v=1';s.async=true;(document.head||document.documentElement).appendChild(s)}catch(e){}})();
+(function(){try{var s=document.createElement('script');s.src='/engage.js?v=2';s.async=true;(document.head||document.documentElement).appendChild(s)}catch(e){}})();
