@@ -7,7 +7,7 @@
   var ls, ss;
   try { ls = window.localStorage; ss = window.sessionStorage; } catch (e) { return; }
   try { if (/^\/admin/.test(location.pathname) || ls.getItem('rd_owner') === '1') return; } catch (e) { return; }
-  if (navigator.webdriver) return;          // automated browsers and test checks, not real visitors
+  if (window.rdAuto || navigator.webdriver) return;          // automated browsers and test checks, not real visitors
   if (window.rdEngage) return;
   window.rdEngage = 1;
 
